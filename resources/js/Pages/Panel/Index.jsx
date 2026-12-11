@@ -298,6 +298,29 @@ export default function Index({
         }
     };
 
+    const handleImportTeams = async (file) => {
+        if (!activeEvent?.id || !file) {
+            return;
+        }
+        const formData = new FormData();
+        formData.append('file', file);
+        try {
+            const payload = await apiUpload(`/studio/events/${activeEvent.id}/teams/import`, formData);
+            applyStudioPayload(payload);
+            const summary = payload.import_summary || {};
+            const created = Number(summary.created || 0);
+            const updated = Number(summary.updated || 0);
+            const skipped = Number(summary.skipped || 0);
+            const parts = [`${created} tim baru`, `${updated} tim diperbarui`];
+            if (skipped > 0) {
+                parts.push(`${skipped} dilewati`);
+            }
+            pushToast(`Import selesai: ${parts.join(', ')}.`);
+        } catch (err) {
+            pushToast(err.message, 'error');
+        }
+    };
+
     const handleCreateMatch = async (body) => {
         if (!activeEvent?.id) {
             return 'Event aktif tidak ditemukan.';
@@ -551,6 +574,24 @@ export default function Index({
         }
     };
 
+    const handleSaveMlbbMatchResult = async (gameNumber, matchId) => {
+        if (!ensureScheduledMatch()) {
+            return false;
+        }
+        try {
+            const data = await apiRequest(`/matches/${match.slug}/games/mlbb-result`, 'POST', {
+                game_number: gameNumber,
+                match_id: matchId,
+            });
+            applyMatchUpdate(data.match);
+            pushToast(`Hasil MLBB Game ${gameNumber} (${data.mlbb_match_id}) berhasil diambil & disimpan.`);
+            return true;
+        } catch (err) {
+            pushToast(err.message, 'error');
+            return false;
+        }
+    };
+
     const handleSwapSides = async () => {
         if (!ensureScheduledMatch()) {
             return;
@@ -664,6 +705,7 @@ export default function Index({
                         onAddTeam={() => setTeamModalState({ open: true, item: null })}
                         onEditTeam={(team) => setTeamModalState({ open: true, item: team })}
                         onDeleteTeam={handleDeleteTeam}
+                        onImportTeams={handleImportTeams}
                     />
                 )}
 
@@ -713,6 +755,7 @@ export default function Index({
                         onAnalysisAction={handleAnalysisAction}
                         onInGameAction={handleInGameAction}
                         onGameFlow={handleGameFlow}
+                        onSaveMlbbMatchResult={handleSaveMlbbMatchResult}
                         onSwapSides={handleSwapSides}
                         onOpenSubModal={() => setSubModalOpen(true)}
                         analysisForm={analysisForm}

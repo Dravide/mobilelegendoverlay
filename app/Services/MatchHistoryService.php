@@ -88,7 +88,14 @@ class MatchHistoryService
     /**
      * Summary of archived games in the active series.
      *
-     * @return list<array{game_number: int, blue_team_name: string, red_team_name: string, winner: ?string}>
+     * @return list<array{
+     *     game_number: int,
+     *     blue_team_name: string,
+     *     red_team_name: string,
+     *     winner: ?string,
+     *     mlbb_match_id: ?string,
+     *     post_match_data: ?array<string, mixed>
+     * }>
      */
     public function seriesSummary(OverlayMatch $match): array
     {
@@ -99,12 +106,14 @@ class MatchHistoryService
         return MatchGame::query()
             ->where('series_key', $match->series_key)
             ->orderBy('game_number')
-            ->get(['game_number', 'blue_team_name', 'red_team_name', 'winner'])
+            ->get(['game_number', 'blue_team_name', 'red_team_name', 'winner', 'mlbb_match_id', 'post_match_data'])
             ->map(fn (MatchGame $game): array => [
                 'game_number' => (int) $game->game_number,
                 'blue_team_name' => (string) $game->blue_team_name,
                 'red_team_name' => (string) $game->red_team_name,
                 'winner' => $game->winner,
+                'mlbb_match_id' => $game->mlbb_match_id,
+                'post_match_data' => $game->post_match_data,
             ])
             ->values()
             ->all();

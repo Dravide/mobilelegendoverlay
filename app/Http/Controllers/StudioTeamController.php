@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ImportTeamsRequest;
 use App\Http\Requests\StoreTeamRequest;
 use App\Http\Requests\UpdateTeamRequest;
 use App\Models\OverlayMatch;
@@ -9,10 +10,13 @@ use App\Models\Team;
 use App\Models\TeamLogo;
 use App\Models\TournamentEvent;
 use App\Services\StudioStateService;
+use App\Services\TeamExcelImportService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class StudioTeamController extends Controller
 {
@@ -180,5 +184,34 @@ class StudioTeamController extends Controller
         }
 
         return response()->json($studio->buildPayload($event));
+    }
+
+    public function import(
+        ImportTeamsRequest $request,
+        TournamentEvent $event,
+        TeamExcelImportService $importer,
+        StudioStateService $studio,
+    ): JsonResponse {
+        try {
+            $summary = $importer->import($request->file('file'), $event);
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        return response()->json(array_merge(
+            $studio->buildPayload($event),
+            ['import_summary' => $summary],
+        ));
+    }
+
+    public function importTemplate(TeamExcelImportService $importer): Response
+    {
+        $binary = $importer->generateTemplateXlsx();
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="template-import-tim-mlbb.xlsx"',
+            'Cache-Control' => 'no-store, no-cache',
+        ]);
     }
 }

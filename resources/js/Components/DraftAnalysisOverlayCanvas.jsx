@@ -119,7 +119,8 @@ function HeroStripCard({
                 <img
                     src={resolvedArt}
                     alt={hero?.name || `Pick ${index + 1}`}
-                    className="h-full w-full object-cover object-top"
+                    style={{ animationDelay: `${index * 0.5}s` }}
+                    className="anim-pick-idle-zoom h-full w-full object-cover object-top"
                 />
             ) : (
                 <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#0E1E36] to-[#060E1A]">
@@ -128,6 +129,29 @@ function HeroStripCard({
                     </span>
                 </div>
             )}
+
+            <div
+                aria-hidden="true"
+                className="anim-pick-ambient-aura pointer-events-none absolute inset-0"
+                style={{
+                    animationDelay: `${index * 0.5}s`,
+                    background:
+                        team === 'red'
+                            ? 'linear-gradient(180deg, rgba(239, 68, 68, 0.14) 0%, transparent 34%, transparent 62%, rgba(220, 38, 38, 0.36) 100%)'
+                            : 'linear-gradient(180deg, rgba(45, 212, 191, 0.14) 0%, transparent 34%, transparent 62%, rgba(37, 99, 235, 0.36) 100%)',
+                }}
+            />
+            <div
+                aria-hidden="true"
+                className="anim-pick-ambient-sheen pointer-events-none absolute inset-y-0 left-0 w-[55%]"
+                style={{
+                    animationDelay: `${index * 0.85}s`,
+                    background:
+                        team === 'red'
+                            ? 'linear-gradient(90deg, transparent 0%, rgba(251, 113, 133, 0.16) 50%, transparent 100%)'
+                            : 'linear-gradient(90deg, transparent 0%, rgba(94, 234, 212, 0.16) 50%, transparent 100%)',
+                }}
+            />
 
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050A14] via-transparent to-black/25" />
 

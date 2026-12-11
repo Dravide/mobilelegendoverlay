@@ -32,6 +32,8 @@ class MatchGame extends Model
         'blue_picks',
         'red_picks',
         'winner',
+        'mlbb_match_id',
+        'post_match_data',
         'locked_at',
     ];
 
@@ -51,6 +53,7 @@ class MatchGame extends Model
             'red_bans' => 'array',
             'blue_picks' => 'array',
             'red_picks' => 'array',
+            'post_match_data' => 'array',
             'locked_at' => 'datetime',
         ];
     }

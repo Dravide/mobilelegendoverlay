@@ -33,6 +33,7 @@ class OverlayMatch extends Model
         'game_number',
         'status',
         'active_scene',
+        'victory_game_number',
         'blue_team_id',
         'red_team_id',
         'blue_team_name',
@@ -67,6 +68,7 @@ class OverlayMatch extends Model
     {
         return [
             'game_number' => 'integer',
+            'victory_game_number' => 'integer',
             'blue_series_score' => 'integer',
             'red_series_score' => 'integer',
             'blue_players' => 'array',
@@ -513,6 +515,7 @@ class OverlayMatch extends Model
             'is_series_finished' => $this->isSeriesFinished(),
             'status' => $this->status ?? 'live',
             'active_scene' => $this->active_scene,
+            'victory_game_number' => $this->victory_game_number !== null ? (int) $this->victory_game_number : null,
             'blue_team_id' => $this->blue_team_id,
             'red_team_id' => $this->red_team_id,
             'blue_team_name' => $this->blue_team_name,

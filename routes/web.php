@@ -8,6 +8,7 @@ use App\Http\Controllers\HeroSyncController;
 use App\Http\Controllers\InGameController;
 use App\Http\Controllers\LogoController;
 use App\Http\Controllers\MatchInfoController;
+use App\Http\Controllers\MatchResultController;
 use App\Http\Controllers\OverlayController;
 use App\Http\Controllers\OverlayStateController;
 use App\Http\Controllers\PanelController;
@@ -57,6 +58,8 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/studio/events/{event}/activate', [StudioEventController::class, 'activate'])->name('studio.events.activate');
     Route::delete('/studio/events/{event}', [StudioEventController::class, 'destroy'])->name('studio.events.destroy');
 
+    Route::get('/studio/teams/import-template', [StudioTeamController::class, 'importTemplate'])->name('studio.teams.import_template');
+    Route::post('/studio/events/{event}/teams/import', [StudioTeamController::class, 'import'])->name('studio.teams.import');
     Route::post('/studio/events/{event}/teams', [StudioTeamController::class, 'store'])->name('studio.teams.store');
     Route::post('/studio/teams/{team}', [StudioTeamController::class, 'update'])->name('studio.teams.update');
     Route::delete('/studio/teams/{team}', [StudioTeamController::class, 'destroy'])->name('studio.teams.destroy');
@@ -70,6 +73,7 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/matches/{match}/ingame', [InGameController::class, 'update'])->name('matches.ingame.update');
     Route::post('/matches/{match}/analysis', [AnalysisController::class, 'update'])->name('matches.analysis.update');
     Route::post('/matches/{match}/game', [GameFlowController::class, 'update'])->name('matches.game.update');
+    Route::post('/matches/{match}/games/mlbb-result', [MatchResultController::class, 'store'])->name('matches.games.mlbb_result');
     Route::post('/matches/{match}/logos', [LogoController::class, 'store'])->name('matches.logos.store');
     Route::delete('/matches/{match}/logos/{slot}', [LogoController::class, 'destroy'])->name('matches.logos.destroy');
     Route::patch('/matches/{match}/info', [MatchInfoController::class, 'update'])->name('matches.info.update');

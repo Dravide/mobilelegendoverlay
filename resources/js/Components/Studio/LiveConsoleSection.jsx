@@ -45,6 +45,7 @@ export default function LiveConsoleSection({
     onAnalysisAction,
     onInGameAction,
     onGameFlow,
+    onSaveMlbbMatchResult,
     onSwapSides,
     onOpenSubModal,
     analysisForm,
@@ -60,6 +61,47 @@ export default function LiveConsoleSection({
     const [eventTeam, setEventTeam] = useState('blue');
     const [blueGoldInput, setBlueGoldInput] = useState(() => String(match.ingame_state?.blue?.gold ?? 0));
     const [redGoldInput, setRedGoldInput] = useState(() => String(match.ingame_state?.red?.gold ?? 0));
+    const [matchIdInputs, setMatchIdInputs] = useState(() => {
+        const init = {};
+        for (const g of match.series_games || []) {
+            if (g.mlbb_match_id) {
+                init[g.game_number] = g.mlbb_match_id;
+            }
+        }
+        return init;
+    });
+    const [fetchingMatchGame, setFetchingMatchGame] = useState(null);
+
+    const seriesGamesMap = useMemo(() => {
+        const map = new Map();
+        for (const g of match.series_games || []) {
+            map.set(Number(g.game_number), g);
+        }
+        return map;
+    }, [match.series_games]);
+
+    const maxSeriesGames = useMemo(() => {
+        const fmt = String(match.series_format || 'BO3').toUpperCase();
+        const byFormat = fmt === 'BO1' ? 1 : fmt === 'BO5' ? 5 : fmt === 'BO7' ? 7 : 3;
+        const maxSaved = (match.series_games || []).reduce(
+            (acc, g) => Math.max(acc, Number(g.game_number || 1)),
+            1,
+        );
+        return Math.max(byFormat, Number(match.game_number || 1), maxSaved);
+    }, [match.series_format, match.game_number, match.series_games]);
+
+    const handleFetchMatchResult = async (gameNumber) => {
+        const raw = (matchIdInputs[gameNumber] ?? seriesGamesMap.get(gameNumber)?.mlbb_match_id ?? '').trim();
+        if (!raw || !onSaveMlbbMatchResult) {
+            return;
+        }
+        setFetchingMatchGame(gameNumber);
+        try {
+            await onSaveMlbbMatchResult(gameNumber, raw);
+        } finally {
+            setFetchingMatchGame(null);
+        }
+    };
 
     const draft = match.draft_state || {};
     const ingame = match.ingame_state || {};
@@ -1038,6 +1080,44 @@ export default function LiveConsoleSection({
                         </CardContent>
                     </Card>
 
+                    <Card>
+                        <CardHeader>
+                            <div>
+                                <CardTitle>Input Match ID MLBB (Game {match.game_number})</CardTitle>
+                                <CardDescription>
+                                    Tempel Match ID (contoh: 6b1c08e8292f5c4430fe5749) atau URL getMatchUrl dari Custom End Game MLBB.
+                                </CardDescription>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="flex flex-wrap items-center gap-2">
+                            <Input
+                                value={
+                                    matchIdInputs[match.game_number] ??
+                                    seriesGamesMap.get(Number(match.game_number))?.mlbb_match_id ??
+                                    ''
+                                }
+                                onChange={(e) =>
+                                    setMatchIdInputs((prev) => ({
+                                        ...prev,
+                                        [match.game_number]: e.target.value,
+                                    }))
+                                }
+                                placeholder="Contoh: 6b1c08e8292f5c4430fe5749 atau URL getMatchUrl..."
+                                className="min-w-[260px] flex-1 font-mono text-xs"
+                            />
+                            <Button
+                                size="sm"
+                                variant="primary"
+                                disabled={fetchingMatchGame === Number(match.game_number)}
+                                onClick={() => handleFetchMatchResult(Number(match.game_number))}
+                            >
+                                {fetchingMatchGame === Number(match.game_number)
+                                    ? 'Mengambil...'
+                                    : `Simpan Hasil Game ${match.game_number}`}
+                            </Button>
+                        </CardContent>
+                    </Card>
+
                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                         {['blue', 'red'].map((side) => {
                             const stats = ingame[side] || {};
@@ -1140,57 +1220,180 @@ export default function LiveConsoleSection({
 
             {/* SCENE 4: VICTORY */}
             {scene === 'victory' && (
-                <Card>
-                    <CardHeader>
-                        <div>
-                            <CardTitle>
-                                {match.is_series_finished
-                                    ? `Series ${match.series_format} Selesai`
-                                    : 'Scene Victory Aktif di OBS'}
-                            </CardTitle>
-                            <CardDescription>
-                                {match.is_series_finished
-                                    ? `Pertandingan telah dimenangkan dengan skor akhir ${match.blue_series_score} - ${match.red_series_score}.`
-                                    : `Hasil pertandingan sudah tersimpan ke database dan room sudah siap untuk Game ${match.game_number}.`}
-                            </CardDescription>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            {!match.is_series_finished ? (
+                <div className="flex flex-col gap-4">
+                    <Card>
+                        <CardHeader>
+                            <div>
+                                <CardTitle>
+                                    {match.is_series_finished
+                                        ? `Series ${match.series_format} Selesai`
+                                        : 'Scene Victory Aktif di OBS'}
+                                </CardTitle>
+                                <CardDescription>
+                                    {match.is_series_finished
+                                        ? `Pertandingan telah dimenangkan dengan skor akhir ${match.blue_series_score} - ${match.red_series_score}.`
+                                        : `Hasil pertandingan sudah tersimpan ke database dan room sudah siap untuk Game ${match.game_number}.`}
+                                </CardDescription>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {!match.is_series_finished ? (
+                                    <Button
+                                        size="sm"
+                                        variant="primary"
+                                        onClick={() =>
+                                            handleSceneSwitch(
+                                                'draft',
+                                                `OBS kembali ke Draft Pick Game ${match.game_number}.`,
+                                            )
+                                        }
+                                    >
+                                        Mulai Draft Pick (Game {match.game_number})
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        size="sm"
+                                        variant="primary"
+                                        onClick={() =>
+                                            onGameFlow(
+                                                { action: 'new_series' },
+                                                'Series baru dimulai dari Game 1 (0 - 0).',
+                                            )
+                                        }
+                                    >
+                                        Mulai Series Baru (0 - 0)
+                                    </Button>
+                                )}
+                            </div>
+                        </CardHeader>
+                        <CardContent className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+                            <span>
+                                Skor Seri Saat Ini: {match.blue_team_name} ({match.blue_series_score}) - (
+                                {match.red_series_score}) {match.red_team_name}
+                            </span>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <div>
+                                <CardTitle>Hasil Post-Match MLBB per Game (1, 2, 3...)</CardTitle>
+                                <CardDescription>
+                                    Masukkan Match ID MLBB tiap game, lalu pilih game mana yang ingin ditampilkan di overlay OBS.
+                                </CardDescription>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5">
                                 <Button
                                     size="sm"
-                                    variant="primary"
-                                    onClick={() =>
-                                        handleSceneSwitch(
-                                            'draft',
-                                            `OBS kembali ke Draft Pick Game ${match.game_number}.`,
-                                        )
-                                    }
-                                >
-                                    Mulai Draft Pick (Game {match.game_number})
-                                </Button>
-                            ) : (
-                                <Button
-                                    size="sm"
-                                    variant="primary"
+                                    variant={match.victory_game_number == null ? 'primary' : 'default'}
                                     onClick={() =>
                                         onGameFlow(
-                                            { action: 'new_series' },
-                                            'Series baru dimulai dari Game 1 (0 - 0).',
+                                            { action: 'set_victory_game', game_number: null },
+                                            'Overlay Victory kembali ke tampilan Victory Utama.',
                                         )
                                     }
                                 >
-                                    Mulai Series Baru (0 - 0)
+                                    Victory Utama
                                 </Button>
-                            )}
-                        </div>
-                    </CardHeader>
-                    <CardContent className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-                        <span>
-                            Skor Seri Saat Ini: {match.blue_team_name} ({match.blue_series_score}) - (
-                            {match.red_series_score}) {match.red_team_name}
-                        </span>
-                    </CardContent>
-                </Card>
+                                {Array.from({ length: maxSeriesGames }, (_, i) => i + 1).map((gNum) => {
+                                    const saved = seriesGamesMap.get(gNum);
+                                    const hasData = Boolean(saved?.post_match_data);
+                                    const isActive = Number(match.victory_game_number) === gNum;
+
+                                    return (
+                                        <Button
+                                            key={`victory-tab-${gNum}`}
+                                            size="sm"
+                                            variant={isActive ? 'primary' : 'default'}
+                                            disabled={!hasData}
+                                            onClick={() =>
+                                                onGameFlow(
+                                                    { action: 'set_victory_game', game_number: gNum },
+                                                    `Overlay OBS menampilkan Post-Match Stats Game ${gNum}.`,
+                                                )
+                                            }
+                                        >
+                                            Game {gNum}
+                                        </Button>
+                                    );
+                                })}
+                            </div>
+                        </CardHeader>
+                        <CardContent className="flex flex-col gap-2.5">
+                            {Array.from({ length: maxSeriesGames }, (_, i) => i + 1).map((gNum) => {
+                                const saved = seriesGamesMap.get(gNum);
+                                const postData = saved?.post_match_data;
+                                const inputValue = matchIdInputs[gNum] ?? saved?.mlbb_match_id ?? '';
+                                const isActive = Number(match.victory_game_number) === gNum;
+                                const durationSec = Number(postData?.game_time || 0);
+                                const mins = String(Math.floor(durationSec / 60)).padStart(2, '0');
+                                const secs = String(durationSec % 60).padStart(2, '0');
+
+                                return (
+                                    <div
+                                        key={`mlbb-game-row-${gNum}`}
+                                        className={`flex flex-wrap items-center gap-2.5 rounded-md border p-2.5 ${
+                                            isActive
+                                                ? 'border-[var(--gold)] bg-[var(--surface-2)]'
+                                                : 'border-[var(--border)] bg-[var(--bg)]'
+                                        }`}
+                                    >
+                                        <div className="min-w-[140px]">
+                                            <div className="flex items-center gap-1.5 text-xs font-bold">
+                                                <span>GAME {gNum}</span>
+                                                {saved?.winner && (
+                                                    <Badge variant={saved.winner === 'blue' ? 'blue' : 'red'}>
+                                                        {saved.winner.toUpperCase()} WIN
+                                                    </Badge>
+                                                )}
+                                            </div>
+                                            <div className="text-[11px] text-[var(--text-muted)]">
+                                                {postData
+                                                    ? `Tersimpan • ${mins}:${secs} • ${postData.blue_kills ?? 0} - ${postData.red_kills ?? 0}`
+                                                    : 'Belum ada data MLBB'}
+                                            </div>
+                                        </div>
+
+                                        <Input
+                                            value={inputValue}
+                                            onChange={(e) =>
+                                                setMatchIdInputs((prev) => ({
+                                                    ...prev,
+                                                    [gNum]: e.target.value,
+                                                }))
+                                            }
+                                            placeholder={`Match ID Game ${gNum} (cth: 6b1c08e8292f5c4430fe5749)`}
+                                            className="min-w-[240px] flex-1 font-mono text-xs"
+                                        />
+
+                                        <Button
+                                            size="sm"
+                                            variant="primary"
+                                            disabled={fetchingMatchGame === gNum || !String(inputValue).trim()}
+                                            onClick={() => handleFetchMatchResult(gNum)}
+                                        >
+                                            {fetchingMatchGame === gNum ? 'Mengambil...' : 'Ambil Hasil'}
+                                        </Button>
+
+                                        {postData && (
+                                            <Button
+                                                size="sm"
+                                                variant={isActive ? 'primary' : 'default'}
+                                                onClick={() =>
+                                                    onGameFlow(
+                                                        { action: 'set_victory_game', game_number: gNum },
+                                                        `Overlay OBS menampilkan Post-Match Stats Game ${gNum}.`,
+                                                    )
+                                                }
+                                            >
+                                                {isActive ? 'Sedang Tampil' : 'Tampilkan'}
+                                            </Button>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </CardContent>
+                    </Card>
+                </div>
             )}
         </div>
     );

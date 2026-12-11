@@ -83,7 +83,15 @@ class GameFlowController extends Controller
                     }
 
                     $locked->active_scene = 'victory';
+                    $locked->victory_game_number = null;
                     $locked->last_action = $victoryAction;
+                    break;
+
+                case 'set_victory_game':
+                    $locked->victory_game_number = isset($validated['game_number'])
+                        ? (int) $validated['game_number']
+                        : null;
+                    $locked->active_scene = 'victory';
                     break;
 
                 case 'next_game':
@@ -130,6 +138,7 @@ class GameFlowController extends Controller
         $locked->ingame_state = OverlayMatch::defaultInGameState();
         $locked->analysis_state = OverlayMatch::defaultAnalysisState();
         $locked->active_scene = 'draft';
+        $locked->victory_game_number = null;
         $locked->last_action = null;
     }
 }

@@ -64,7 +64,15 @@ export default function InGameOverlayCanvas({
 
             {/* Top Broadcast Match Header (Positioned to the right of Minimap) */}
             <header className="anim-analysis-slide-down relative z-20 ml-[17.5%] w-[82.5%] pr-1.5 pt-0.5">
-                <div className="grid grid-cols-[1fr_auto_1fr_auto] items-stretch overflow-hidden rounded-b border border-t-0 border-[#2DD4BF]/45 bg-[#050C16]/94 shadow-xl">
+                <div className="relative grid grid-cols-[1fr_auto_1fr_auto] items-stretch overflow-hidden rounded-b border border-t-0 border-[#2DD4BF]/45 bg-[#050C16]/94 shadow-xl">
+                    <div
+                        aria-hidden="true"
+                        className="anim-pick-ambient-sheen pointer-events-none absolute inset-y-0 left-0 z-0 w-[35%]"
+                        style={{
+                            background:
+                                'linear-gradient(90deg, transparent 0%, rgba(94, 234, 212, 0.1) 50%, transparent 100%)',
+                        }}
+                    />
                     {/* Blue Team Wing */}
                     <div className="flex items-center justify-between gap-[1cqw] border-b-2 border-b-[#10B981]/80 bg-gradient-to-r from-[#0A2922]/90 via-[#071420]/95 to-[#06121C] px-[1.1cqw] py-[0.42cqw]">
                         <div className="flex min-w-0 items-center gap-[0.6cqw]">

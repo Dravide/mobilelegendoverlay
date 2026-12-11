@@ -18,8 +18,9 @@ class GameFlowRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'action' => ['required', 'string', Rule::in(['winner', 'next_game', 'new_series'])],
+            'action' => ['required', 'string', Rule::in(['winner', 'next_game', 'new_series', 'set_victory_game'])],
             'side' => ['required_if:action,winner', 'string', Rule::in(['blue', 'red'])],
+            'game_number' => ['nullable', 'integer', 'min:1', 'max:7'],
             'swap_sides' => ['sometimes', 'boolean'],
             'auto_next' => ['sometimes', 'boolean'],
         ];

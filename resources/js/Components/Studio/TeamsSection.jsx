@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import LogoImage from '../LogoImage';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -7,8 +7,24 @@ import { Input } from '../ui/Input';
 
 const LANE_SLOTS = ['EXP Lane', 'Jungler', 'Mid Lane', 'Gold Lane', 'Roamer'];
 
-export default function TeamsSection({ teams, onAddTeam, onEditTeam, onDeleteTeam }) {
+export default function TeamsSection({ teams, onAddTeam, onEditTeam, onDeleteTeam, onImportTeams }) {
     const [search, setSearch] = useState('');
+    const [importing, setImporting] = useState(false);
+    const fileInputRef = useRef(null);
+
+    const handleFileChange = async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file || !onImportTeams) {
+            return;
+        }
+        setImporting(true);
+        try {
+            await onImportTeams(file);
+        } finally {
+            setImporting(false);
+        }
+    };
 
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
@@ -41,6 +57,25 @@ export default function TeamsSection({ teams, onAddTeam, onEditTeam, onDeleteTea
                         placeholder="Cari tim atau tag..."
                         className="w-[210px]"
                     />
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".xlsx,.csv"
+                        onChange={handleFileChange}
+                        className="hidden"
+                    />
+                    <a
+                        href="/studio/teams/import-template"
+                        className="inline-flex h-8 items-center rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface)]"
+                    >
+                        Template .xlsx
+                    </a>
+                    <Button
+                        disabled={importing}
+                        onClick={() => fileInputRef.current?.click()}
+                    >
+                        {importing ? 'Mengimpor...' : 'Import Excel / CSV'}
+                    </Button>
                     <Button variant="primary" onClick={onAddTeam}>
                         + Tambah Tim
                     </Button>
@@ -53,9 +88,17 @@ export default function TeamsSection({ teams, onAddTeam, onEditTeam, onDeleteTea
                         <p className="m-0 mb-3 text-sm text-[var(--text-muted)]">
                             Belum ada tim yang terdaftar atau cocok pada pencarian ini.
                         </p>
-                        <Button variant="primary" onClick={onAddTeam}>
-                            + Tambah Tim Pertama
-                        </Button>
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                            <Button
+                                disabled={importing}
+                                onClick={() => fileInputRef.current?.click()}
+                            >
+                                {importing ? 'Mengimpor...' : 'Import Excel / CSV'}
+                            </Button>
+                            <Button variant="primary" onClick={onAddTeam}>
+                                + Tambah Tim Pertama
+                            </Button>
+                        </div>
                     </CardContent>
                 </Card>
             ) : (
