@@ -1,0 +1,3131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MLBB Stream Overlay - Wireframe Draft</title>
+  <style>
+    :root {
+      --bg: #0F131A;
+      --surface: #171C26;
+      --surface-2: #222938;
+      --border: #64748B;
+      --border-subtle: #334155;
+      --text: #E8EDF5;
+      --text-muted: #A6B1C4;
+      --blue: #60A5FA;
+      --blue-solid: #1D4ED8;
+      --blue-on-solid: #FFFFFF;
+      --red: #F87171;
+      --red-solid: #B91C1C;
+      --red-on-solid: #FFFFFF;
+      --gold: #FBBF24;
+      --gold-solid: #FBBF24;
+      --gold-on-solid: #0F131A;
+      --focus: #FBBF24;
+      --chroma: #00B140;
+      --arena-bg: #121B28;
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --surface-2: #E8EDF5;
+      --border: #64748B;
+      --border-subtle: #CBD5E1;
+      --text: #141923;
+      --text-muted: #495468;
+      --blue: #1D4ED8;
+      --blue-solid: #1D4ED8;
+      --blue-on-solid: #FFFFFF;
+      --red: #B91C1C;
+      --red-solid: #B91C1C;
+      --red-on-solid: #FFFFFF;
+      --gold: #92400E;
+      --gold-solid: #FBBF24;
+      --gold-on-solid: #0F131A;
+      --focus: #1D4ED8;
+      --arena-bg: #DCE3EE;
+      color-scheme: light;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Base cursor affordances (R-39) */
+    button,
+    a[href],
+    select,
+    label[for],
+    [role="tab"],
+    summary {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    [aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 12px;
+      z-index: 1000;
+      background: var(--gold-solid);
+      color: var(--gold-on-solid);
+      padding: 10px 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Layout Shell */
+    .app-header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-block h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .draft-marker {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      color: var(--gold);
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .primary-nav {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 20px;
+    }
+
+    .nav-tablist {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 0;
+    }
+
+    .tab-btn,
+    .btn {
+      appearance: none;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      min-height: 38px;
+      padding: 7px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 120ms ease-out;
+    }
+
+    .tab-btn:hover:not(:disabled),
+    .btn:hover:not(:disabled) {
+      border-color: var(--text);
+      background-color: var(--surface);
+    }
+
+    .tab-btn:active:not(:disabled),
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .tab-btn[aria-selected="true"],
+    .btn-primary {
+      background-color: var(--gold-solid);
+      color: var(--gold-on-solid);
+      border-color: var(--gold-solid);
+      font-weight: 700;
+    }
+
+    .tab-btn[aria-selected="true"]:hover:not(:disabled),
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--gold-solid);
+      color: var(--gold-on-solid);
+      border-color: var(--text);
+    }
+
+    .btn-blue {
+      background-color: var(--blue-solid);
+      color: var(--blue-on-solid);
+      border-color: var(--blue-solid);
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      background-color: var(--blue-solid);
+      color: var(--blue-on-solid);
+      border-color: var(--text);
+    }
+
+    .btn-red {
+      background-color: var(--red-solid);
+      color: var(--red-on-solid);
+      border-color: var(--red-solid);
+    }
+
+    .btn-red:hover:not(:disabled) {
+      background-color: var(--red-solid);
+      color: var(--red-on-solid);
+      border-color: var(--text);
+    }
+
+    .btn[aria-pressed="true"] {
+      background-color: var(--gold-solid);
+      color: var(--gold-on-solid);
+      border-color: var(--gold-solid);
+      font-weight: 700;
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 0.8125rem;
+    }
+
+    .main-container {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 18px 20px 32px;
+    }
+
+    .workspace-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 1440px) {
+      .workspace-layout.is-split {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Section Card Wrapper */
+    .section-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 700;
+    }
+
+    .section-header h3,
+    .sub-heading {
+      margin: 0 0 10px;
+      font-size: 0.9375rem;
+      font-weight: 700;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .toolbar-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .live-readout {
+      margin-left: auto;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* 16:9 Broadcast Overlay Stage */
+    .stage-scroll-note {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+
+    .stage-viewport {
+      width: 100%;
+      overflow-x: auto;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg);
+    }
+
+    .overlay-canvas {
+      position: relative;
+      width: 100%;
+      min-width: 760px;
+      aspect-ratio: 16 / 9;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 18px;
+    }
+
+    .overlay-canvas[data-backdrop="chroma"] {
+      background-color: var(--chroma);
+    }
+
+    .overlay-canvas[data-backdrop="arena"] {
+      background-color: var(--arena-bg);
+    }
+
+    /* Arena Safe Area Guides */
+    .arena-guides {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      display: none;
+    }
+
+    .overlay-canvas[data-backdrop="arena"] .arena-guides {
+      display: block;
+    }
+
+    .safe-guide-box {
+      position: absolute;
+      border: 2px dashed var(--border);
+      background-color: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+    }
+
+    .guide-minimap {
+      top: 14px;
+      left: 16px;
+      width: 17%;
+      aspect-ratio: 1 / 1;
+    }
+
+    .guide-skills {
+      bottom: 14px;
+      right: 16px;
+      width: 24%;
+      height: 22%;
+    }
+
+    .overlay-scene {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Draft Scene Layout */
+    .draft-topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+    }
+
+    .draft-team-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .draft-team-head.red {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .logo-wireframe {
+      flex-shrink: 0;
+      padding: 5px 8px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .team-name-display {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .team-side-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .team-side-tag.blue { color: var(--blue); }
+    .team-side-tag.red { color: var(--red); }
+
+    .series-score-box {
+      min-width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      font-size: 1.0625rem;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+    }
+
+    .series-score-box.blue { border-top: 3px solid var(--blue); }
+    .series-score-box.red { border-top: 3px solid var(--red); }
+
+    .draft-center-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      padding: 0 12px;
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .tournament-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .phase-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .draft-timer-pill {
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background-color: var(--gold-solid);
+      color: var(--gold-on-solid);
+      font-size: 0.875rem;
+      font-weight: 800;
+    }
+
+    /* Ban Row */
+    .ban-strip {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .ban-group {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .ban-slot {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 6px;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      position: relative;
+    }
+
+    .ban-slot.is-active {
+      border: 2px solid var(--gold);
+    }
+
+    .ban-slot.blue.is-filled {
+      border-top: 3px solid var(--blue);
+    }
+
+    .ban-slot.red.is-filled {
+      border-top: 3px solid var(--red);
+    }
+
+    .ban-placeholder {
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .ban-hero-name {
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .ban-status-tag {
+      font-size: 0.625rem;
+      font-weight: 700;
+      color: var(--red);
+      letter-spacing: 0.03em;
+    }
+
+    .ban-divider {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    /* Pick Columns & Center Arena Placeholder */
+    .draft-middle-grid {
+      display: grid;
+      grid-template-columns: 1fr 0.78fr 1fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .pick-column {
+      display: grid;
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .pick-slot {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pick-slot.red {
+      grid-template-columns: auto minmax(0, 1fr) 52px;
+      text-align: right;
+    }
+
+    .pick-slot.blue {
+      border-left: 4px solid var(--blue);
+    }
+
+    .pick-slot.red {
+      border-right: 4px solid var(--red);
+    }
+
+    .pick-slot.is-active {
+      border: 2px solid var(--gold);
+      background-color: var(--surface-2);
+    }
+
+    .portrait-box {
+      width: 52px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border);
+      background-color: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .pick-slot.is-filled .portrait-box {
+      border-style: solid;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .portrait-monogram {
+      font-size: 0.875rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .portrait-role {
+      font-size: 0.625rem;
+      color: var(--text-muted);
+      line-height: 1.1;
+    }
+
+    .pick-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pick-hero-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pick-player-name {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pick-lane-badge {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .slot-active-label {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+      background-color: var(--gold-solid);
+      color: var(--gold-on-solid);
+      font-size: 0.625rem;
+      font-weight: 800;
+    }
+
+    .draft-center-stage {
+      background-color: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .center-wire-label {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .center-wire-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Spotlight Lock-In Toast inside Overlay */
+    .lockin-toast {
+      position: absolute;
+      inset: 10px;
+      background-color: var(--surface-2);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 5;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .lockin-toast.blue { border-color: var(--blue); }
+    .lockin-toast.red { border-color: var(--red); }
+
+    .lockin-kicker {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .lockin-hero {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .lockin-sub {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .draft-bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* In-Game Scene Layout */
+    .ingame-top-hud {
+      margin: 0 auto;
+      width: 64%;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .ingame-team-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+
+    .ingame-team-stats.red {
+      flex-direction: row-reverse;
+    }
+
+    .ingame-team-id {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.8125rem;
+      min-width: 0;
+    }
+
+    .ingame-metrics-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-chip {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 2px 6px;
+      font-weight: 700;
+    }
+
+    .kill-total {
+      font-size: 1.125rem;
+      font-weight: 800;
+    }
+
+    .kill-total.blue { color: var(--blue); }
+    .kill-total.red { color: var(--red); }
+
+    .ingame-clock-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 10px;
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .match-clock-val {
+      font-size: 1.0625rem;
+      font-weight: 800;
+    }
+
+    .gold-diff-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .ingame-center-zone {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 8px;
+    }
+
+    .event-banner {
+      background-color: var(--surface);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .event-banner.blue { border-color: var(--blue); }
+    .event-banner.red { border-color: var(--red); }
+
+    .event-banner-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .event-banner-team {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .ingame-bottom-strip {
+      width: 72%;
+      margin-right: auto;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .roster-mini-group {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .roster-mini-card {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 4px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.6875rem;
+    }
+
+    .roster-mini-card.blue { border-top: 2px solid var(--blue); }
+    .roster-mini-card.red { border-top: 2px solid var(--red); }
+    .roster-mini-card.is-ko { opacity: 0.65; border-color: var(--red); }
+
+    .roster-hero {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .roster-player {
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .roster-flags {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      font-size: 0.625rem;
+      font-weight: 700;
+    }
+
+    .flag-ult { color: var(--blue); }
+    .flag-ko { color: var(--red); }
+
+    /* Overlay Entrance Animations (Jakub Krehel 260-380ms custom cubic-bezier) */
+    @keyframes enterPickBlue {
+      0% { opacity: 0; transform: translateX(-20px) scale(0.95); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes enterPickRed {
+      0% { opacity: 0; transform: translateX(20px) scale(0.95); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    @keyframes enterBan {
+      0% { opacity: 0; transform: translateY(-10px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes enterSpotlight {
+      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes enterEventBanner {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-pick-blue {
+      animation: enterPickBlue 380ms var(--ease-out-expo) both;
+    }
+
+    .anim-pick-red {
+      animation: enterPickRed 380ms var(--ease-out-expo) both;
+    }
+
+    .anim-ban {
+      animation: enterBan 260ms var(--ease-out-expo) both;
+    }
+
+    .anim-spotlight {
+      animation: enterSpotlight 320ms var(--ease-out-expo) both;
+    }
+
+    .anim-event {
+      animation: enterEventBanner 300ms var(--ease-out-expo) both;
+    }
+
+    .reduced-motion *,
+    .reduced-motion *::before,
+    .reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Operator Panel */
+    .subtab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .panel-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      min-height: 36px;
+    }
+
+    .checkbox-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold-solid);
+    }
+
+    /* Direct Slot Selector */
+    .slot-selector-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .slot-selector-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .team-slot-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .team-slot-heading {
+      margin: 0;
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    .team-slot-heading.blue { color: var(--blue); }
+    .team-slot-heading.red { color: var(--red); }
+
+    .slot-btn-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .slot-target-btn {
+      appearance: none;
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+    }
+
+    .slot-target-btn:hover {
+      background-color: var(--surface-2);
+      border-color: var(--text);
+    }
+
+    .slot-target-btn[aria-pressed="true"] {
+      border: 2px solid var(--gold);
+      background-color: var(--surface-2);
+    }
+
+    .slot-target-btn.is-swap-source {
+      border: 2px dashed var(--blue);
+    }
+
+    .slot-btn-code {
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+    }
+
+    .slot-btn-val {
+      font-size: 0.75rem;
+      font-weight: 700;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .text-input,
+    .select-input {
+      font: inherit;
+      font-size: 0.875rem;
+      min-height: 40px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      width: 100%;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* Hero Picker Grid */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .hero-pick-btn {
+      appearance: none;
+      font: inherit;
+      padding: 8px;
+      min-height: 68px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 4px;
+      text-align: left;
+      transition: background-color 140ms ease-out, border-color 140ms ease-out;
+    }
+
+    .hero-pick-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background-color: var(--surface-2);
+    }
+
+    .hero-pick-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .hero-mono-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .hero-status-pill {
+      font-size: 0.625rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+
+    .hero-pick-name {
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .hero-pick-role {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* UI State Boxes (R-27) */
+    .state-box {
+      margin-top: 10px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .state-box h4,
+    .state-title {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 700;
+    }
+
+    .state-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* In-game Roster Status Controls */
+    .roster-control-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+    }
+
+    .roster-control-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    /* API Spec Section */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 960px) {
+      .spec-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .code-block {
+      margin: 0;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      overflow-x: auto;
+    }
+
+    .spec-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.875rem;
+    }
+
+    .app-footer {
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--surface);
+      padding: 14px 20px;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 639px) {
+      .app-header,
+      .primary-nav,
+      .main-container,
+      .app-footer {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .tab-btn,
+      .btn {
+        min-height: 44px;
+      }
+
+      .text-input,
+      .select-input {
+        min-height: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-title-row">
+          <h1>MLBB Stream Overlay &amp; Operator Panel</h1>
+          <span class="draft-marker">Draft Wireframe (Belum Ada Arah Brand Final)</span>
+        </div>
+        <p class="brand-subtitle">Pratinjau interaktif alur Draft Pick, In-Game HUD (OBS 16:9), dan integrasi JSON arena.rone.dev / mlbbdex.com sebelum eksekusi Laravel.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="theme-toggle-btn" class="btn" aria-pressed="false">Mode Terang</button>
+        <button type="button" id="motion-toggle-btn" class="btn" aria-pressed="false">Animasi Overlay: Aktif</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="primary-nav" aria-label="Tampilan wireframe">
+    <div class="nav-tablist" role="tablist">
+      <button type="button" role="tab" id="tab-split" class="tab-btn" aria-selected="true" data-view="split">Live Split</button>
+      <button type="button" role="tab" id="tab-draft" class="tab-btn" aria-selected="false" data-view="draft">Overlay Draft (16:9)</button>
+      <button type="button" role="tab" id="tab-ingame" class="tab-btn" aria-selected="false" data-view="ingame">Overlay In-Game (16:9)</button>
+      <button type="button" role="tab" id="tab-api" class="tab-btn" aria-selected="false" data-view="api">Panel &amp; Spesifikasi API</button>
+    </div>
+  </nav>
+
+  <main id="main-content" class="main-container">
+    <div id="workspace-layout" class="workspace-layout is-split">
+      <!-- Overlay Stage Section -->
+      <section id="stage-section" class="section-card" aria-labelledby="stage-heading">
+        <div class="section-header">
+          <h2 id="stage-heading">Stage Broadcast Overlay (OBS 16:9)</h2>
+          <div class="toolbar-group" role="group" aria-label="Pilih scene overlay">
+            <button type="button" id="scene-draft-btn" class="btn btn-sm" aria-pressed="true">Scene: Draft Pick</button>
+            <button type="button" id="scene-ingame-btn" class="btn btn-sm" aria-pressed="false">Scene: In-Game HUD</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <span class="toolbar-label">Latar OBS:</span>
+          <div class="toolbar-group" role="group" aria-label="Pilih latar OBS">
+            <button type="button" class="btn btn-sm backdrop-btn" data-backdrop="studio" aria-pressed="true">Studio Gelap</button>
+            <button type="button" class="btn btn-sm backdrop-btn" data-backdrop="chroma" aria-pressed="false">Chroma Hijau (#00B140)</button>
+            <button type="button" class="btn btn-sm backdrop-btn" data-backdrop="arena" aria-pressed="false">Simulasi Arena (Safe Area)</button>
+          </div>
+          <div id="live-status-readout" class="live-readout" aria-live="polite">Siap: Fase Ban 1 (Blue Side)</div>
+        </div>
+
+        <p class="stage-scroll-note">Kanvas mempertahankan proporsi 16:9 siaran (geser horizontal pada layar kecil untuk melihat keseluruhan frame OBS).</p>
+
+        <div class="stage-viewport">
+          <div id="overlay-canvas" class="overlay-canvas" data-backdrop="studio">
+            <!-- Safe-Area Guides -->
+            <div class="arena-guides" aria-hidden="true">
+              <div class="safe-guide-box guide-minimap">Area Minimap MLBB - Aman</div>
+              <div class="safe-guide-box guide-skills">Area Tombol Skill MLBB - Aman</div>
+            </div>
+
+            <!-- Scene A: Draft Pick Overlay -->
+            <div id="scene-draft" class="overlay-scene">
+              <div class="draft-topbar">
+                <div class="draft-team-head blue">
+                  <span class="logo-wireframe">[LOGO]</span>
+                  <div>
+                    <div id="ov-blue-name" class="team-name-display">[TEAM A]</div>
+                    <div class="team-side-tag blue">BLUE SIDE</div>
+                  </div>
+                  <div id="ov-blue-series" class="series-score-box blue tabular">0</div>
+                </div>
+
+                <div class="draft-center-meta">
+                  <div id="ov-tournament" class="tournament-label">[NAMA TURNAMEN] - BO3 Game 1</div>
+                  <div class="phase-row">
+                    <span id="ov-phase-label">BAN 1 - BLUE SIDE</span>
+                    <span id="ov-draft-timer" class="draft-timer-pill tabular">30</span>
+                  </div>
+                </div>
+
+                <div class="draft-team-head red">
+                  <div id="ov-red-series" class="series-score-box red tabular">0</div>
+                  <div>
+                    <div id="ov-red-name" class="team-name-display">[TEAM B]</div>
+                    <div class="team-side-tag red">RED SIDE</div>
+                  </div>
+                  <span class="logo-wireframe">[LOGO]</span>
+                </div>
+              </div>
+
+              <div class="ban-strip" aria-label="Slot Ban Hero">
+                <div id="ov-blue-bans" class="ban-group"></div>
+                <div class="ban-divider">BAN PHASE</div>
+                <div id="ov-red-bans" class="ban-group"></div>
+              </div>
+
+              <div class="draft-middle-grid">
+                <div id="ov-blue-picks" class="pick-column" aria-label="Pick Tim Biru"></div>
+
+                <div class="draft-center-stage">
+                  <div class="center-wire-label">[CENTER STAGE / TEAM CAM / STAT]</div>
+                  <p class="center-wire-sub">Klik hero di Panel Operator untuk memicu animasi masuk di slot aktif.</p>
+
+                  <div id="lockin-toast" class="lockin-toast hidden" role="status" aria-live="polite">
+                    <div id="lockin-kicker" class="lockin-kicker">BLUE PICK 1</div>
+                    <div id="lockin-hero" class="lockin-hero">FANNY</div>
+                    <div id="lockin-sub" class="lockin-sub">Assassin - Jungler</div>
+                    <button type="button" id="lockin-close-btn" class="btn btn-sm">Tutup</button>
+                  </div>
+                </div>
+
+                <div id="ov-red-picks" class="pick-column" aria-label="Pick Tim Merah"></div>
+              </div>
+
+              <div class="draft-bottombar">
+                <span>[SLOT SPONSOR / TICKER TURNAMEN]</span>
+                <span>Data hero: Rone Arena API (arena.rone.dev / mlbbdex.com)</span>
+              </div>
+            </div>
+
+            <!-- Scene B: In-Game HUD Overlay -->
+            <div id="scene-ingame" class="overlay-scene hidden">
+              <div class="ingame-top-hud">
+                <div class="ingame-team-stats blue">
+                  <div class="ingame-team-id">
+                    <span class="logo-wireframe">[LOGO]</span>
+                    <span id="ig-blue-name">[TEAM A]</span>
+                    <span id="ig-blue-series" class="metric-chip tabular">W:0</span>
+                  </div>
+                  <div class="ingame-metrics-row tabular">
+                    <span class="metric-chip">T:<span id="ig-blue-turret">0</span></span>
+                    <span class="metric-chip">Trt:<span id="ig-blue-turtle">0</span></span>
+                    <span class="metric-chip">Lrd:<span id="ig-blue-lord">0</span></span>
+                    <span class="metric-chip"><span id="ig-blue-gold">0.0k</span></span>
+                    <span id="ig-blue-kills" class="kill-total blue">0</span>
+                  </div>
+                </div>
+
+                <div class="ingame-clock-box">
+                  <div id="ig-clock" class="match-clock-val tabular">00:00</div>
+                  <div id="ig-gold-diff" class="gold-diff-label tabular">Seimbang</div>
+                </div>
+
+                <div class="ingame-team-stats red">
+                  <div class="ingame-team-id">
+                    <span id="ig-red-series" class="metric-chip tabular">W:0</span>
+                    <span id="ig-red-name">[TEAM B]</span>
+                    <span class="logo-wireframe">[LOGO]</span>
+                  </div>
+                  <div class="ingame-metrics-row tabular">
+                    <span id="ig-red-kills" class="kill-total red">0</span>
+                    <span class="metric-chip"><span id="ig-red-gold">0.0k</span></span>
+                    <span class="metric-chip">Lrd:<span id="ig-red-lord">0</span></span>
+                    <span class="metric-chip">Trt:<span id="ig-red-turtle">0</span></span>
+                    <span class="metric-chip">T:<span id="ig-red-turret">0</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ingame-center-zone">
+                <div id="ig-event-banner" class="event-banner hidden" role="status" aria-live="polite">
+                  <div>
+                    <div id="ig-event-title" class="event-banner-title">FIRST BLOOD</div>
+                    <div id="ig-event-team" class="event-banner-team">BLUE SIDE - [TEAM A]</div>
+                  </div>
+                  <button type="button" id="ig-event-hide-btn" class="btn btn-sm">Tutup</button>
+                </div>
+              </div>
+
+              <div class="ingame-bottom-strip" aria-label="Roster In-Game Tersinkron">
+                <div id="ig-blue-roster" class="roster-mini-group"></div>
+                <div id="ig-red-roster" class="roster-mini-group"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Operator Control Panel Section -->
+      <section id="panel-section" class="section-card" aria-labelledby="panel-heading">
+        <div class="section-header">
+          <h2 id="panel-heading">Panel Kontrol Operator</h2>
+          <span class="toolbar-label">Sinkronisasi real-time ke Stage 16:9</span>
+        </div>
+
+        <div class="subtab-bar" role="tablist" aria-label="Mode kontrol panel">
+          <button type="button" role="tab" id="subtab-draft" class="tab-btn" aria-selected="true" data-subtab="draft">Kontrol Draft Pick</button>
+          <button type="button" role="tab" id="subtab-ingame" class="tab-btn" aria-selected="false" data-subtab="ingame">Kontrol In-Game</button>
+          <button type="button" role="tab" id="subtab-team" class="tab-btn" aria-selected="false" data-subtab="team">Tim &amp; Match Info</button>
+        </div>
+
+        <!-- Sub-tab 1: Draft Pick Control -->
+        <div id="panel-draft" class="panel-grid">
+          <div class="control-box">
+            <h3 class="sub-heading">Urutan Draft (20 Fase Turnamen) &amp; Timer</h3>
+            <div class="control-row" style="margin-bottom: 10px;">
+              <button type="button" id="draft-prev-btn" class="btn btn-sm">Sebelumnya</button>
+              <button type="button" id="draft-next-btn" class="btn btn-sm">Berikutnya</button>
+              <button type="button" id="draft-undo-btn" class="btn btn-sm">Undo</button>
+              <button type="button" id="draft-swap-btn" class="btn btn-sm" aria-pressed="false">Tukar Hero (Swap)</button>
+              <button type="button" id="draft-clear-slot-btn" class="btn btn-sm">Kosongkan Slot</button>
+              <button type="button" id="draft-reset-btn" class="btn btn-sm btn-red">Reset Draft</button>
+            </div>
+            <div class="control-row">
+              <button type="button" id="timer-start-btn" class="btn btn-sm btn-primary">Mulai Timer</button>
+              <button type="button" id="timer-pause-btn" class="btn btn-sm">Jeda</button>
+              <button type="button" id="timer-reset-btn" class="btn btn-sm">Reset 30d</button>
+              <label class="checkbox-label" for="auto-advance-chk">
+                <input type="checkbox" id="auto-advance-chk" checked>
+                <span>Auto-lanjut slot berikutnya</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <h3 class="sub-heading">Pilih Target Slot Langsung (Klik untuk Target / Mode Swap)</h3>
+            <div class="slot-selector-grid">
+              <div class="team-slot-group">
+                <h4 class="team-slot-heading blue">Blue Side (Ban &amp; Pick)</h4>
+                <div id="panel-blue-ban-btns" class="slot-btn-row"></div>
+                <div id="panel-blue-pick-btns" class="slot-btn-row"></div>
+              </div>
+              <div class="team-slot-group">
+                <h4 class="team-slot-heading red">Red Side (Ban &amp; Pick)</h4>
+                <div id="panel-red-ban-btns" class="slot-btn-row"></div>
+                <div id="panel-red-pick-btns" class="slot-btn-row"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="section-header" style="margin-bottom: 8px; padding-bottom: 8px;">
+              <h3 class="sub-heading" style="margin: 0;">Pemilih Hero - Data Sampel Wireframe (24 Hero, struktur JSON arena.rone.dev)</h3>
+            </div>
+
+            <div class="toolbar-row">
+              <span class="toolbar-label">Simulasi State Data API:</span>
+              <div class="toolbar-group" role="group" aria-label="Simulasi state data hero">
+                <button type="button" class="btn btn-sm api-state-btn" data-state="ready" aria-pressed="true">Siap (24 Hero)</button>
+                <button type="button" class="btn btn-sm api-state-btn" data-state="empty" aria-pressed="false">Kosong (Belum Sync)</button>
+                <button type="button" class="btn btn-sm api-state-btn" data-state="loading" aria-pressed="false">Memuat (Syncing)</button>
+                <button type="button" class="btn btn-sm api-state-btn" data-state="error" aria-pressed="false">Error (API Gagal)</button>
+              </div>
+            </div>
+
+            <div class="form-grid-2" style="margin-bottom: 10px;">
+              <div class="field-group">
+                <label class="field-label" for="hero-search">Cari Hero (Nama atau Spesialisasi)</label>
+                <input id="hero-search" class="text-input" type="search" placeholder="Contoh: Fanny, Mage, Gold Lane">
+              </div>
+              <div class="field-group">
+                <span class="field-label">Filter Role</span>
+                <div class="toolbar-group" role="group" aria-label="Filter role hero">
+                  <button type="button" class="btn btn-sm role-filter-btn" data-role="All" aria-pressed="true">Semua</button>
+                  <button type="button" class="btn btn-sm role-filter-btn" data-role="Tank" aria-pressed="false">Tank</button>
+                  <button type="button" class="btn btn-sm role-filter-btn" data-role="Fighter" aria-pressed="false">Fighter</button>
+                  <button type="button" class="btn btn-sm role-filter-btn" data-role="Assassin" aria-pressed="false">Assassin</button>
+                  <button type="button" class="btn btn-sm role-filter-btn" data-role="Mage" aria-pressed="false">Mage</button>
+                  <button type="button" class="btn btn-sm role-filter-btn" data-role="Marksman" aria-pressed="false">Marksman</button>
+                  <button type="button" class="btn btn-sm role-filter-btn" data-role="Support" aria-pressed="false">Support</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="hero-picker-container" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Sub-tab 2: In-Game Control -->
+        <div id="panel-ingame" class="panel-grid hidden">
+          <div class="control-box">
+            <h3 class="sub-heading">Waktu Pertandingan (Match Clock)</h3>
+            <div class="control-row">
+              <button type="button" id="ig-clock-start-btn" class="btn btn-sm btn-primary">Mulai</button>
+              <button type="button" id="ig-clock-pause-btn" class="btn btn-sm">Jeda</button>
+              <button type="button" id="ig-clock-reset-btn" class="btn btn-sm">Reset 00:00</button>
+              <button type="button" id="ig-clock-plus60-btn" class="btn btn-sm">+1 Menit</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="control-box">
+              <h3 class="sub-heading" style="color: var(--blue);">Statistik Blue Side</h3>
+              <div class="panel-grid" style="gap: 10px;">
+                <div class="control-row">
+                  <span class="toolbar-label">Kills:</span>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="blue" data-stat="kills" data-delta="-1">-1</button>
+                  <button type="button" class="btn btn-sm btn-blue stat-btn" data-side="blue" data-stat="kills" data-delta="1">+1</button>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="blue-gold-input">Total Gold Blue (Angka)</label>
+                  <div class="control-row">
+                    <input id="blue-gold-input" class="text-input tabular" type="number" min="0" step="100" value="0" style="max-width: 130px;">
+                    <button type="button" class="btn btn-sm stat-btn" data-side="blue" data-stat="gold" data-delta="-500">-500</button>
+                    <button type="button" class="btn btn-sm stat-btn" data-side="blue" data-stat="gold" data-delta="500">+500</button>
+                    <button type="button" class="btn btn-sm stat-btn" data-side="blue" data-stat="gold" data-delta="1000">+1000</button>
+                  </div>
+                </div>
+                <div class="control-row">
+                  <span class="toolbar-label">Turret (0-9):</span>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="blue" data-stat="turrets" data-delta="-1">-1</button>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="blue" data-stat="turrets" data-delta="1">+1</button>
+                  <span class="toolbar-label">Turtle:</span>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="blue" data-stat="turtles" data-delta="-1">-1</button>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="blue" data-stat="turtles" data-delta="1">+1</button>
+                  <span class="toolbar-label">Lord:</span>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="blue" data-stat="lords" data-delta="-1">-1</button>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="blue" data-stat="lords" data-delta="1">+1</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-box">
+              <h3 class="sub-heading" style="color: var(--red);">Statistik Red Side</h3>
+              <div class="panel-grid" style="gap: 10px;">
+                <div class="control-row">
+                  <span class="toolbar-label">Kills:</span>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="red" data-stat="kills" data-delta="-1">-1</button>
+                  <button type="button" class="btn btn-sm btn-red stat-btn" data-side="red" data-stat="kills" data-delta="1">+1</button>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="red-gold-input">Total Gold Red (Angka)</label>
+                  <div class="control-row">
+                    <input id="red-gold-input" class="text-input tabular" type="number" min="0" step="100" value="0" style="max-width: 130px;">
+                    <button type="button" class="btn btn-sm stat-btn" data-side="red" data-stat="gold" data-delta="-500">-500</button>
+                    <button type="button" class="btn btn-sm stat-btn" data-side="red" data-stat="gold" data-delta="500">+500</button>
+                    <button type="button" class="btn btn-sm stat-btn" data-side="red" data-stat="gold" data-delta="1000">+1000</button>
+                  </div>
+                </div>
+                <div class="control-row">
+                  <span class="toolbar-label">Turret (0-9):</span>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="red" data-stat="turrets" data-delta="-1">-1</button>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="red" data-stat="turrets" data-delta="1">+1</button>
+                  <span class="toolbar-label">Turtle:</span>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="red" data-stat="turtles" data-delta="-1">-1</button>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="red" data-stat="turtles" data-delta="1">+1</button>
+                  <span class="toolbar-label">Lord:</span>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="red" data-stat="lords" data-delta="-1">-1</button>
+                  <button type="button" class="btn btn-sm stat-btn" data-side="red" data-stat="lords" data-delta="1">+1</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <h3 class="sub-heading">Pemicu Event Banner Lower-Third</h3>
+            <div class="control-row" style="margin-bottom: 10px;">
+              <div class="field-group" style="min-width: 180px;">
+                <label class="field-label" for="event-team-select">Tim Pemicu Event</label>
+                <select id="event-team-select" class="select-input">
+                  <option value="blue">Blue Side</option>
+                  <option value="red">Red Side</option>
+                </select>
+              </div>
+            </div>
+            <div class="control-row">
+              <button type="button" class="btn btn-sm btn-primary event-trigger-btn" data-event="FIRST BLOOD">First Blood</button>
+              <button type="button" class="btn btn-sm event-trigger-btn" data-event="TURTLE SLAIN">Turtle Slain</button>
+              <button type="button" class="btn btn-sm event-trigger-btn" data-event="LORD SLAIN">Lord Slain</button>
+              <button type="button" class="btn btn-sm event-trigger-btn" data-event="WIPE OUT">Wipe Out</button>
+              <button type="button" id="event-hide-btn" class="btn btn-sm">Sembunyikan Banner</button>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <h3 class="sub-heading">Status Roster In-Game (ULT READY / K.O.)</h3>
+            <div class="form-grid-2">
+              <div id="ig-panel-blue-roster" class="panel-grid" style="gap: 6px;"></div>
+              <div id="ig-panel-red-roster" class="panel-grid" style="gap: 6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tab 3: Team & Match Info -->
+        <div id="panel-team" class="panel-grid hidden">
+          <div class="control-box">
+            <h3 class="sub-heading">Informasi Turnamen &amp; Pertandingan</h3>
+            <div class="form-grid-3">
+              <div class="field-group">
+                <label class="field-label" for="input-tournament">Nama Turnamen</label>
+                <input id="input-tournament" class="text-input" type="text" value="[NAMA TURNAMEN]">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="input-series-format">Format Seri</label>
+                <select id="input-series-format" class="select-input">
+                  <option value="BO1">BO1</option>
+                  <option value="BO3" selected>BO3</option>
+                  <option value="BO5">BO5</option>
+                  <option value="BO7">BO7</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="input-game-num">Game Ke-</label>
+                <input id="input-game-num" class="text-input tabular" type="number" min="1" max="7" value="1">
+              </div>
+            </div>
+          </div>
+
+          <div class="control-box">
+            <div class="section-header" style="margin-bottom: 10px; padding-bottom: 8px;">
+              <h3 class="sub-heading" style="margin: 0;">Identitas Tim &amp; Daftar Pemain</h3>
+              <button type="button" id="swap-teams-btn" class="btn btn-sm">Tukar Posisi Tim (Blue &lt;-&gt; Red)</button>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="panel-grid" style="gap: 8px;">
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label class="field-label" for="input-blue-name">Nama Tim Blue</label>
+                    <input id="input-blue-name" class="text-input" type="text" value="[TEAM A]">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="input-blue-score">Skor Seri Blue</label>
+                    <input id="input-blue-score" class="text-input tabular" type="number" min="0" max="4" value="0">
+                  </div>
+                </div>
+                <div id="blue-player-inputs" class="panel-grid" style="gap: 8px;"></div>
+              </div>
+
+              <div class="panel-grid" style="gap: 8px;">
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label class="field-label" for="input-red-name">Nama Tim Red</label>
+                    <input id="input-red-name" class="text-input" type="text" value="[TEAM B]">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="input-red-score">Skor Seri Red</label>
+                    <input id="input-red-score" class="text-input tabular" type="number" min="0" max="4" value="0">
+                  </div>
+                </div>
+                <div id="red-player-inputs" class="panel-grid" style="gap: 8px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- API & Architecture Spec Section (Visible in Tab 4) -->
+      <section id="api-spec-section" class="section-card hidden" aria-labelledby="api-spec-heading">
+        <div class="section-header">
+          <h2 id="api-spec-heading">Arsitektur Laravel &amp; Integrasi JSON API Hero</h2>
+          <span class="toolbar-label">Referensi: arena.rone.dev &amp; mlbbdex.com</span>
+        </div>
+
+        <div class="spec-grid">
+          <div class="control-box">
+            <h3 class="sub-heading">Contoh Struktur Payload JSON Hero (arena.rone.dev)</h3>
+            <pre class="code-block"><code>{
+  "id": 17,
+  "name": "Fanny",
+  "slug": "fanny",
+  "role": "Assassin",
+  "lane": "Jungle",
+  "specialty": "Chase / Finisher",
+  "portrait": "https://arena.rone.dev/api/heroes/fanny/portrait",
+  "wallpaper": "https://arena.rone.dev/api/heroes/fanny/wallpaper"
+}</code></pre>
+          </div>
+
+          <div class="control-box">
+            <h3 class="sub-heading">Rencana Implementasi di Laravel (Tahap Eksekusi)</h3>
+            <ul class="spec-list">
+              <li><strong>Sinkronisasi Cache Lokal:</strong> Command <code>php artisan mlbb:sync-heroes</code> mengunduh JSON dari <code>https://arena.rone.dev/api/heroes</code> (atau mirror <code>arena.fastapicloud.dev</code>) ke <code>storage/app/mlbb/heroes.json</code> agar aman dari batas 50 request / 10 detik dan cepat saat live streaming.</li>
+              <li><strong>Rute OBS Browser Source:</strong> <code>/overlay/draft</code> (Draft Pick 1920x1080 transparan) dan <code>/overlay/ingame</code> (HUD In-Game 1920x1080 transparan).</li>
+              <li><strong>Rute Panel Operator:</strong> <code>/panel</code> untuk operator memilih hero, menggeser fase ban/pick, serta memperbarui skor, gold, turret, dan event banner secara real-time.</li>
+              <li><strong>Sinkronisasi Real-Time:</strong> Endpoint state Laravel (polling cepat atau Laravel Echo / SSE) meneruskan aksi klik dari <code>/panel</code> ke Browser Source OBS dengan animasi masuk.</li>
+              <li><strong>Atribusi Data:</strong> Data from Rone Arena API. Game data &copy; Moonton.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>Wireframe Interaktif MLBB Stream Overlay (Draft Pra-Eksekusi)</span>
+      <span>Data Hero API: Rone Arena API (arena.rone.dev / mlbbdex.com). Game data &copy; Moonton.</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var SAMPLE_HEROES = [
+        { id: 1, name: "Miya", slug: "miya", role: "Marksman", lane: "Gold Lane", specialty: "Finisher / Damage" },
+        { id: 6, name: "Tigreal", slug: "tigreal", role: "Tank", lane: "Roam", specialty: "Crowd Control" },
+        { id: 17, name: "Fanny", slug: "fanny", role: "Assassin", lane: "Jungle", specialty: "Chase / Burst" },
+        { id: 84, name: "Ling", slug: "ling", role: "Assassin", lane: "Jungle", specialty: "Chase / Burst" },
+        { id: 21, name: "Hayabusa", slug: "hayabusa", role: "Assassin", lane: "Jungle", specialty: "Chase / Burst" },
+        { id: 26, name: "Chou", slug: "chou", role: "Fighter", lane: "EXP / Roam", specialty: "Chase / Control" },
+        { id: 95, name: "Yu Zhong", slug: "yu-zhong", role: "Fighter", lane: "EXP Lane", specialty: "Regen / Damage" },
+        { id: 25, name: "Kagura", slug: "kagura", role: "Mage", lane: "Mid Lane", specialty: "Poke / Burst" },
+        { id: 110, name: "Valentina", slug: "valentina", role: "Mage", lane: "Mid Lane", specialty: "Burst / Copy" },
+        { id: 52, name: "Pharsa", slug: "pharsa", role: "Mage", lane: "Mid Lane", specialty: "Burst / Poke" },
+        { id: 105, name: "Beatrix", slug: "beatrix", role: "Marksman", lane: "Gold Lane", specialty: "Finisher / Damage" },
+        { id: 65, name: "Claude", slug: "claude", role: "Marksman", lane: "Gold Lane", specialty: "Burst / Chase" },
+        { id: 40, name: "Karrie", slug: "karrie", role: "Marksman", lane: "Gold Lane", specialty: "Finisher / Damage" },
+        { id: 55, name: "Angela", slug: "angela", role: "Support", lane: "Roam", specialty: "Guard / Support" },
+        { id: 102, name: "Mathilda", slug: "mathilda", role: "Support", lane: "Roam", specialty: "Initiator / Guard" },
+        { id: 78, name: "Khufra", slug: "khufra", role: "Tank", lane: "Roam", specialty: "Initiator / Control" },
+        { id: 117, name: "Fredrinn", slug: "fredrinn", role: "Fighter", lane: "Jungle / EXP", specialty: "Damage / Chase" },
+        { id: 118, name: "Joy", slug: "joy", role: "Assassin", lane: "Jungle", specialty: "Chase / Damage" },
+        { id: 122, name: "Nolan", slug: "nolan", role: "Assassin", lane: "Jungle", specialty: "Chase / Burst" },
+        { id: 120, name: "Arlott", slug: "arlott", role: "Fighter", lane: "EXP / Roam", specialty: "Charge / Burst" },
+        { id: 121, name: "Novaria", slug: "novaria", role: "Mage", lane: "Mid Lane", specialty: "Burst / Poke" },
+        { id: 124, name: "Chip", slug: "chip", role: "Support", lane: "Roam", specialty: "Support / Control" },
+        { id: 125, name: "Zhuxin", slug: "zhuxin", role: "Mage", lane: "Mid Lane", specialty: "Damage / Control" },
+        { id: 126, name: "Suyou", slug: "suyou", role: "Assassin", lane: "Jungle", specialty: "Chase / Burst" }
+      ];
+
+      var DRAFT_SEQUENCE = [
+        { team: "blue", type: "ban", index: 0, label: "BAN 1 - BLUE SIDE" },
+        { team: "red", type: "ban", index: 0, label: "BAN 2 - RED SIDE" },
+        { team: "blue", type: "ban", index: 1, label: "BAN 3 - BLUE SIDE" },
+        { team: "red", type: "ban", index: 1, label: "BAN 4 - RED SIDE" },
+        { team: "blue", type: "ban", index: 2, label: "BAN 5 - BLUE SIDE" },
+        { team: "red", type: "ban", index: 2, label: "BAN 6 - RED SIDE" },
+        { team: "blue", type: "pick", index: 0, label: "PICK 1 - BLUE SIDE" },
+        { team: "red", type: "pick", index: 0, label: "PICK 2 - RED SIDE" },
+        { team: "red", type: "pick", index: 1, label: "PICK 3 - RED SIDE" },
+        { team: "blue", type: "pick", index: 1, label: "PICK 4 - BLUE SIDE" },
+        { team: "blue", type: "pick", index: 2, label: "PICK 5 - BLUE SIDE" },
+        { team: "red", type: "pick", index: 2, label: "PICK 6 - RED SIDE" },
+        { team: "red", type: "ban", index: 3, label: "BAN 7 - RED SIDE" },
+        { team: "blue", type: "ban", index: 3, label: "BAN 8 - BLUE SIDE" },
+        { team: "red", type: "ban", index: 4, label: "BAN 9 - RED SIDE" },
+        { team: "blue", type: "ban", index: 4, label: "BAN 10 - BLUE SIDE" },
+        { team: "red", type: "pick", index: 3, label: "PICK 7 - RED SIDE" },
+        { team: "blue", type: "pick", index: 3, label: "PICK 8 - BLUE SIDE" },
+        { team: "blue", type: "pick", index: 4, label: "PICK 9 - BLUE SIDE" },
+        { team: "red", type: "pick", index: 4, label: "PICK 10 - RED SIDE" }
+      ];
+
+      var LANE_LABELS = ["EXP", "JGL", "MID", "GOLD", "ROAM"];
+
+      var state = {
+        view: "split",
+        scene: "draft",
+        backdrop: "studio",
+        subtab: "draft",
+        theme: "dark",
+        reducedMotion: false,
+        apiState: "ready",
+        searchQuery: "",
+        roleFilter: "All",
+        autoAdvance: true,
+        activeStepIdx: 0,
+        customTarget: null,
+        swapMode: false,
+        swapSource: null,
+        lastAnimatedSlotKey: null,
+        draftTimer: 30,
+        draftTimerId: null,
+        lockinToastTimeout: null,
+        history: [],
+        match: {
+          tournament: "[NAMA TURNAMEN]",
+          format: "BO3",
+          gameNumber: 1,
+          blueName: "[TEAM A]",
+          redName: "[TEAM B]",
+          blueSeries: 0,
+          redSeries: 0,
+          bluePlayers: ["[Player 1]", "[Player 2]", "[Player 3]", "[Player 4]", "[Player 5]"],
+          redPlayers: ["[Player 1]", "[Player 2]", "[Player 3]", "[Player 4]", "[Player 5]"]
+        },
+        draft: {
+          blueBans: [null, null, null, null, null],
+          redBans: [null, null, null, null, null],
+          bluePicks: [null, null, null, null, null],
+          redPicks: [null, null, null, null, null]
+        },
+        ingame: {
+          clockSeconds: 0,
+          clockTimerId: null,
+          blue: { kills: 0, gold: 0, turrets: 0, turtles: 0, lords: 0 },
+          red: { kills: 0, gold: 0, turrets: 0, turtles: 0, lords: 0 },
+          blueStatus: [
+            { ult: true, ko: false },
+            { ult: true, ko: false },
+            { ult: true, ko: false },
+            { ult: true, ko: false },
+            { ult: true, ko: false }
+          ],
+          redStatus: [
+            { ult: true, ko: false },
+            { ult: true, ko: false },
+            { ult: true, ko: false },
+            { ult: true, ko: false },
+            { ult: true, ko: false }
+          ],
+          activeEvent: null
+        }
+      };
+
+      function getHeroById(id) {
+        for (var i = 0; i < SAMPLE_HEROES.length; i += 1) {
+          if (SAMPLE_HEROES[i].id === id) {
+            return SAMPLE_HEROES[i];
+          }
+        }
+        return null;
+      }
+
+      function getHeroMonogram(name) {
+        var clean = name.replace(/[^A-Za-z]/g, "");
+        return clean.slice(0, 2).toUpperCase();
+      }
+
+      function getActiveTarget() {
+        if (state.customTarget) {
+          return state.customTarget;
+        }
+        return DRAFT_SEQUENCE[state.activeStepIdx];
+      }
+
+      function getSlotArray(team, type) {
+        if (team === "blue") {
+          return type === "ban" ? state.draft.blueBans : state.draft.bluePicks;
+        }
+        return type === "ban" ? state.draft.redBans : state.draft.redPicks;
+      }
+
+      function getHeroUsageMap() {
+        var map = {};
+        var i;
+        for (i = 0; i < 5; i += 1) {
+          if (state.draft.blueBans[i]) map[state.draft.blueBans[i]] = "BANNED";
+          if (state.draft.redBans[i]) map[state.draft.redBans[i]] = "BANNED";
+          if (state.draft.bluePicks[i]) map[state.draft.bluePicks[i]] = "PICKED";
+          if (state.draft.redPicks[i]) map[state.draft.redPicks[i]] = "PICKED";
+        }
+        return map;
+      }
+
+      function cloneDraftSnapshot() {
+        return {
+          blueBans: state.draft.blueBans.slice(),
+          redBans: state.draft.redBans.slice(),
+          bluePicks: state.draft.bluePicks.slice(),
+          redPicks: state.draft.redPicks.slice(),
+          activeStepIdx: state.activeStepIdx,
+          customTarget: state.customTarget ? Object.assign({}, state.customTarget) : null
+        };
+      }
+
+      function pushHistory() {
+        state.history.push(cloneDraftSnapshot());
+        if (state.history.length > 30) {
+          state.history.shift();
+        }
+      }
+
+      function formatClock(totalSeconds) {
+        var mins = Math.floor(totalSeconds / 60);
+        var secs = totalSeconds % 60;
+        return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+      }
+
+      function formatGold(gold) {
+        return (gold / 1000).toFixed(1) + "k";
+      }
+
+      function setStatusReadout(text) {
+        document.getElementById("live-status-readout").textContent = text;
+      }
+
+      /* View & Theme Toggles */
+      function applyView() {
+        var layout = document.getElementById("workspace-layout");
+        var stageSec = document.getElementById("stage-section");
+        var panelSec = document.getElementById("panel-section");
+        var apiSec = document.getElementById("api-spec-section");
+
+        var tabs = document.querySelectorAll(".nav-tablist [role='tab']");
+        tabs.forEach(function (tab) {
+          tab.setAttribute("aria-selected", tab.dataset.view === state.view ? "true" : "false");
+        });
+
+        layout.classList.toggle("is-split", state.view === "split");
+
+        if (state.view === "split") {
+          stageSec.classList.remove("hidden");
+          panelSec.classList.remove("hidden");
+          apiSec.classList.add("hidden");
+        } else if (state.view === "draft") {
+          state.scene = "draft";
+          stageSec.classList.remove("hidden");
+          panelSec.classList.add("hidden");
+          apiSec.classList.add("hidden");
+        } else if (state.view === "ingame") {
+          state.scene = "ingame";
+          stageSec.classList.remove("hidden");
+          panelSec.classList.add("hidden");
+          apiSec.classList.add("hidden");
+        } else if (state.view === "api") {
+          stageSec.classList.add("hidden");
+          panelSec.classList.remove("hidden");
+          apiSec.classList.remove("hidden");
+        }
+
+        renderSceneVisibility();
+      }
+
+      function renderSceneVisibility() {
+        var draftScene = document.getElementById("scene-draft");
+        var ingameScene = document.getElementById("scene-ingame");
+        var draftBtn = document.getElementById("scene-draft-btn");
+        var ingameBtn = document.getElementById("scene-ingame-btn");
+
+        draftScene.classList.toggle("hidden", state.scene !== "draft");
+        ingameScene.classList.toggle("hidden", state.scene !== "ingame");
+        draftBtn.setAttribute("aria-pressed", state.scene === "draft" ? "true" : "false");
+        ingameBtn.setAttribute("aria-pressed", state.scene === "ingame" ? "true" : "false");
+      }
+
+      function renderSubtab() {
+        var btns = document.querySelectorAll(".subtab-bar [role='tab']");
+        btns.forEach(function (btn) {
+          btn.setAttribute("aria-selected", btn.dataset.subtab === state.subtab ? "true" : "false");
+        });
+        document.getElementById("panel-draft").classList.toggle("hidden", state.subtab !== "draft");
+        document.getElementById("panel-ingame").classList.toggle("hidden", state.subtab !== "ingame");
+        document.getElementById("panel-team").classList.toggle("hidden", state.subtab !== "team");
+      }
+
+      /* Render Overlay Draft Scene */
+      function renderDraftOverlay() {
+        var target = getActiveTarget();
+        document.getElementById("ov-blue-name").textContent = state.match.blueName || "[TEAM A]";
+        document.getElementById("ov-red-name").textContent = state.match.redName || "[TEAM B]";
+        document.getElementById("ov-blue-series").textContent = String(state.match.blueSeries);
+        document.getElementById("ov-red-series").textContent = String(state.match.redSeries);
+        document.getElementById("ov-tournament").textContent = (state.match.tournament || "[NAMA TURNAMEN]") + " - " + state.match.format + " Game " + state.match.gameNumber;
+
+        var phaseText = state.customTarget
+          ? ("SLOT MANUAL: " + target.team.toUpperCase() + " " + target.type.toUpperCase() + " " + (target.index + 1))
+          : target.label;
+        document.getElementById("ov-phase-label").textContent = phaseText;
+        document.getElementById("ov-draft-timer").textContent = String(state.draftTimer);
+
+        renderBanGroup("blue", "ov-blue-bans", target);
+        renderBanGroup("red", "ov-red-bans", target);
+        renderPickColumn("blue", "ov-blue-picks", target);
+        renderPickColumn("red", "ov-red-picks", target);
+
+        state.lastAnimatedSlotKey = null;
+      }
+
+      function renderBanGroup(team, containerId, activeTarget) {
+        var container = document.getElementById(containerId);
+        container.innerHTML = "";
+        var arr = getSlotArray(team, "ban");
+
+        for (var i = 0; i < 5; i += 1) {
+          var hero = arr[i] ? getHeroById(arr[i]) : null;
+          var isActive = activeTarget.team === team && activeTarget.type === "ban" && activeTarget.index === i;
+          var slotKey = team + "-ban-" + i;
+          var div = document.createElement("div");
+          div.className = "ban-slot " + team + (hero ? " is-filled" : "") + (isActive ? " is-active" : "");
+          if (hero && state.lastAnimatedSlotKey === slotKey) {
+            div.className += " anim-ban";
+          }
+
+          if (hero) {
+            var nameEl = document.createElement("div");
+            nameEl.className = "ban-hero-name";
+            nameEl.textContent = hero.name;
+            var tagEl = document.createElement("div");
+            tagEl.className = "ban-status-tag";
+            tagEl.textContent = "BANNED";
+            div.appendChild(nameEl);
+            div.appendChild(tagEl);
+          } else {
+            var ph = document.createElement("div");
+            ph.className = "ban-placeholder";
+            ph.textContent = "[BAN " + (i + 1) + "]";
+            div.appendChild(ph);
+          }
+          container.appendChild(div);
+        }
+      }
+
+      function renderPickColumn(team, containerId, activeTarget) {
+        var container = document.getElementById(containerId);
+        container.innerHTML = "";
+        var arr = getSlotArray(team, "pick");
+        var players = team === "blue" ? state.match.bluePlayers : state.match.redPlayers;
+
+        for (var i = 0; i < 5; i += 1) {
+          var hero = arr[i] ? getHeroById(arr[i]) : null;
+          var isActive = activeTarget.team === team && activeTarget.type === "pick" && activeTarget.index === i;
+          var slotKey = team + "-pick-" + i;
+
+          var row = document.createElement("div");
+          row.className = "pick-slot " + team + (hero ? " is-filled" : "") + (isActive ? " is-active" : "");
+          if (hero && state.lastAnimatedSlotKey === slotKey) {
+            row.className += team === "blue" ? " anim-pick-blue" : " anim-pick-red";
+          }
+
+          var portrait = document.createElement("div");
+          portrait.className = "portrait-box";
+          if (hero) {
+            var mono = document.createElement("span");
+            mono.className = "portrait-monogram";
+            mono.textContent = getHeroMonogram(hero.name);
+            var role = document.createElement("span");
+            role.className = "portrait-role";
+            role.textContent = hero.role;
+            portrait.appendChild(mono);
+            portrait.appendChild(role);
+          } else {
+            portrait.textContent = "[HERO]";
+          }
+
+          var meta = document.createElement("div");
+          meta.className = "pick-meta";
+
+          var title = document.createElement("div");
+          title.className = "pick-hero-title";
+          title.textContent = hero ? hero.name : "Slot Pick " + (i + 1);
+          if (isActive) {
+            var activeSpan = document.createElement("span");
+            activeSpan.className = "slot-active-label";
+            activeSpan.textContent = "AKTIF";
+            title.appendChild(activeSpan);
+          }
+
+          var player = document.createElement("div");
+          player.className = "pick-player-name";
+          player.textContent = players[i] || "[Player " + (i + 1) + "]";
+
+          meta.appendChild(title);
+          meta.appendChild(player);
+
+          var lane = document.createElement("span");
+          lane.className = "pick-lane-badge";
+          lane.textContent = LANE_LABELS[i];
+
+          if (team === "blue") {
+            row.appendChild(portrait);
+            row.appendChild(meta);
+            row.appendChild(lane);
+          } else {
+            row.appendChild(lane);
+            row.appendChild(meta);
+            row.appendChild(portrait);
+          }
+
+          container.appendChild(row);
+        }
+      }
+
+      function showLockinToast(team, type, index, hero) {
+        var toast = document.getElementById("lockin-toast");
+        var kicker = document.getElementById("lockin-kicker");
+        var heroEl = document.getElementById("lockin-hero");
+        var subEl = document.getElementById("lockin-sub");
+
+        kicker.textContent = team.toUpperCase() + " " + type.toUpperCase() + " " + (index + 1);
+        heroEl.textContent = hero.name.toUpperCase();
+        subEl.textContent = hero.role + " - " + hero.lane;
+
+        toast.className = "lockin-toast " + team + " anim-spotlight";
+        toast.classList.remove("hidden");
+
+        if (state.lockinToastTimeout) {
+          clearTimeout(state.lockinToastTimeout);
+        }
+        state.lockinToastTimeout = setTimeout(function () {
+          toast.classList.add("hidden");
+        }, 2600);
+      }
+
+      function hideLockinToast() {
+        var toast = document.getElementById("lockin-toast");
+        toast.classList.add("hidden");
+        if (state.lockinToastTimeout) {
+          clearTimeout(state.lockinToastTimeout);
+          state.lockinToastTimeout = null;
+        }
+      }
+
+      /* Render In-Game Overlay */
+      function renderIngameOverlay() {
+        document.getElementById("ig-blue-name").textContent = state.match.blueName || "[TEAM A]";
+        document.getElementById("ig-red-name").textContent = state.match.redName || "[TEAM B]";
+        document.getElementById("ig-blue-series").textContent = "W:" + state.match.blueSeries;
+        document.getElementById("ig-red-series").textContent = "W:" + state.match.redSeries;
+
+        document.getElementById("ig-blue-kills").textContent = String(state.ingame.blue.kills);
+        document.getElementById("ig-red-kills").textContent = String(state.ingame.red.kills);
+        document.getElementById("ig-blue-gold").textContent = formatGold(state.ingame.blue.gold);
+        document.getElementById("ig-red-gold").textContent = formatGold(state.ingame.red.gold);
+        document.getElementById("ig-blue-turret").textContent = String(state.ingame.blue.turrets);
+        document.getElementById("ig-red-turret").textContent = String(state.ingame.red.turrets);
+        document.getElementById("ig-blue-turtle").textContent = String(state.ingame.blue.turtles);
+        document.getElementById("ig-red-turtle").textContent = String(state.ingame.red.turtles);
+        document.getElementById("ig-blue-lord").textContent = String(state.ingame.blue.lords);
+        document.getElementById("ig-red-lord").textContent = String(state.ingame.red.lords);
+
+        document.getElementById("ig-clock").textContent = formatClock(state.ingame.clockSeconds);
+
+        var diff = state.ingame.blue.gold - state.ingame.red.gold;
+        var diffLabel = "Seimbang";
+        if (diff > 0) diffLabel = "Blue +" + formatGold(diff);
+        if (diff < 0) diffLabel = "Red +" + formatGold(Math.abs(diff));
+        document.getElementById("ig-gold-diff").textContent = diffLabel;
+
+        renderIngameRosterStrip("blue", "ig-blue-roster");
+        renderIngameRosterStrip("red", "ig-red-roster");
+        renderEventBanner();
+      }
+
+      function renderIngameRosterStrip(team, containerId) {
+        var container = document.getElementById(containerId);
+        container.innerHTML = "";
+        var picks = team === "blue" ? state.draft.bluePicks : state.draft.redPicks;
+        var players = team === "blue" ? state.match.bluePlayers : state.match.redPlayers;
+        var statuses = team === "blue" ? state.ingame.blueStatus : state.ingame.redStatus;
+
+        for (var i = 0; i < 5; i += 1) {
+          var hero = picks[i] ? getHeroById(picks[i]) : null;
+          var st = statuses[i];
+          var card = document.createElement("div");
+          card.className = "roster-mini-card " + team + (st.ko ? " is-ko" : "");
+
+          var hEl = document.createElement("div");
+          hEl.className = "roster-hero";
+          hEl.textContent = hero ? hero.name : "Belum ada hero di-pick";
+
+          var pEl = document.createElement("div");
+          pEl.className = "roster-player";
+          pEl.textContent = players[i] || "[Player " + (i + 1) + "]";
+
+          var flags = document.createElement("div");
+          flags.className = "roster-flags";
+
+          var ultSpan = document.createElement("span");
+          ultSpan.className = "flag-ult";
+          ultSpan.textContent = st.ult ? "ULT READY" : "ULT CD";
+          flags.appendChild(ultSpan);
+
+          if (st.ko) {
+            var koSpan = document.createElement("span");
+            koSpan.className = "flag-ko";
+            koSpan.textContent = "K.O.";
+            flags.appendChild(koSpan);
+          }
+
+          card.appendChild(hEl);
+          card.appendChild(pEl);
+          card.appendChild(flags);
+          container.appendChild(card);
+        }
+      }
+
+      function renderEventBanner() {
+        var banner = document.getElementById("ig-event-banner");
+        if (!state.ingame.activeEvent) {
+          banner.classList.add("hidden");
+          return;
+        }
+        var ev = state.ingame.activeEvent;
+        document.getElementById("ig-event-title").textContent = ev.title;
+        var teamName = ev.team === "blue" ? state.match.blueName : state.match.redName;
+        document.getElementById("ig-event-team").textContent = ev.team.toUpperCase() + " SIDE - " + teamName;
+        banner.className = "event-banner " + ev.team + " anim-event";
+        banner.classList.remove("hidden");
+      }
+
+      /* Render Operator Panel Controls */
+      function renderSlotSelectorButtons() {
+        renderSlotBtnGroup("blue", "ban", "panel-blue-ban-btns");
+        renderSlotBtnGroup("blue", "pick", "panel-blue-pick-btns");
+        renderSlotBtnGroup("red", "ban", "panel-red-ban-btns");
+        renderSlotBtnGroup("red", "pick", "panel-red-pick-btns");
+
+        var swapBtn = document.getElementById("draft-swap-btn");
+        swapBtn.setAttribute("aria-pressed", state.swapMode ? "true" : "false");
+        swapBtn.textContent = state.swapMode
+          ? (state.swapSource ? "Pilih Pick Tujuan (" + state.swapSource.team.toUpperCase() + ")" : "Pilih Pick Sumber...")
+          : "Tukar Hero (Swap)";
+      }
+
+      function renderSlotBtnGroup(team, type, containerId) {
+        var container = document.getElementById(containerId);
+        container.innerHTML = "";
+        var arr = getSlotArray(team, type);
+        var activeTarget = getActiveTarget();
+
+        for (var i = 0; i < 5; i += 1) {
+          (function (idx) {
+            var hero = arr[idx] ? getHeroById(arr[idx]) : null;
+            var isTarget = activeTarget.team === team && activeTarget.type === type && activeTarget.index === idx;
+            var isSwapSrc = state.swapSource && state.swapSource.team === team && state.swapSource.type === type && state.swapSource.index === idx;
+
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "slot-target-btn" + (isSwapSrc ? " is-swap-source" : "");
+            btn.setAttribute("aria-pressed", isTarget ? "true" : "false");
+
+            var code = document.createElement("span");
+            code.className = "slot-btn-code";
+            code.textContent = (type === "ban" ? "B" : "P") + (idx + 1);
+
+            var val = document.createElement("span");
+            val.className = "slot-btn-val";
+            val.textContent = hero ? hero.name : "Kosong";
+
+            btn.appendChild(code);
+            btn.appendChild(val);
+
+            btn.addEventListener("click", function () {
+              handleSlotButtonClick(team, type, idx);
+            });
+
+            container.appendChild(btn);
+          })(i);
+        }
+      }
+
+      function handleSlotButtonClick(team, type, idx) {
+        if (state.swapMode) {
+          if (type !== "pick") {
+            setStatusReadout("Mode Swap hanya berlaku untuk slot Pick pada tim yang sama.");
+            return;
+          }
+          if (!state.swapSource) {
+            state.swapSource = { team: team, type: type, index: idx };
+            setStatusReadout("Pilih slot Pick kedua di " + team.toUpperCase() + " untuk ditukar.");
+            renderSlotSelectorButtons();
+            return;
+          }
+          if (state.swapSource.team !== team) {
+            setStatusReadout("Swap harus dilakukan dalam tim yang sama.");
+            return;
+          }
+          pushHistory();
+          var picks = getSlotArray(team, "pick");
+          var temp = picks[state.swapSource.index];
+          picks[state.swapSource.index] = picks[idx];
+          picks[idx] = temp;
+          state.lastAnimatedSlotKey = team + "-pick-" + idx;
+          state.swapMode = false;
+          state.swapSource = null;
+          setStatusReadout("Posisi hero " + team.toUpperCase() + " berhasil ditukar.");
+          renderAll();
+          return;
+        }
+
+        state.customTarget = { team: team, type: type, index: idx };
+        setStatusReadout("Target manual: " + team.toUpperCase() + " " + type.toUpperCase() + " " + (idx + 1));
+        renderAll();
+      }
+
+      function renderHeroPicker() {
+        var container = document.getElementById("hero-picker-container");
+        container.innerHTML = "";
+
+        var stateBtns = document.querySelectorAll(".api-state-btn");
+        stateBtns.forEach(function (b) {
+          b.setAttribute("aria-pressed", b.dataset.state === state.apiState ? "true" : "false");
+        });
+
+        var roleBtns = document.querySelectorAll(".role-filter-btn");
+        roleBtns.forEach(function (b) {
+          b.setAttribute("aria-pressed", b.dataset.role === state.roleFilter ? "true" : "false");
+        });
+
+        if (state.apiState === "loading") {
+          var loadBox = document.createElement("div");
+          loadBox.className = "state-box";
+          loadBox.innerHTML = "<h4 class=\"state-title\">Mengunduh JSON Hero dari arena.rone.dev...</h4><p class=\"state-desc\">Menyimpan cache lokal untuk daftar hero dan role agar siap saat siaran langsung.</p>";
+          container.appendChild(loadBox);
+          return;
+        }
+
+        if (state.apiState === "empty") {
+          var emptyBox = document.createElement("div");
+          emptyBox.className = "state-box";
+          var eTitle = document.createElement("h4");
+          eTitle.className = "state-title";
+          eTitle.textContent = "Data hero lokal belum disinkronkan";
+          var eDesc = document.createElement("p");
+          eDesc.className = "state-desc";
+          eDesc.textContent = "Cache JSON hero masih kosong. Klik tombol di bawah untuk menyimulasikan unduhan JSON dari arena.rone.dev.";
+          var syncBtn = document.createElement("button");
+          syncBtn.type = "button";
+          syncBtn.className = "btn btn-primary btn-sm";
+          syncBtn.textContent = "Sinkronkan JSON Hero";
+          syncBtn.addEventListener("click", simulateHeroSync);
+          emptyBox.appendChild(eTitle);
+          emptyBox.appendChild(eDesc);
+          emptyBox.appendChild(syncBtn);
+          container.appendChild(emptyBox);
+          return;
+        }
+
+        if (state.apiState === "error") {
+          var errBox = document.createElement("div");
+          errBox.className = "state-box";
+          var errTitle = document.createElement("h4");
+          errTitle.className = "state-title";
+          errTitle.textContent = "Gagal mengambil data hero dari API (Timeout / Rate Limit)";
+          var errDesc = document.createElement("p");
+          errDesc.className = "state-desc";
+          errDesc.textContent = "Permintaan ke arena.rone.dev gagal. Periksa koneksi atau gunakan mirror arena.fastapicloud.dev.";
+          var retryBtn = document.createElement("button");
+          retryBtn.type = "button";
+          retryBtn.className = "btn btn-primary btn-sm";
+          retryBtn.textContent = "Coba Lagi";
+          retryBtn.addEventListener("click", simulateHeroSync);
+          errBox.appendChild(errTitle);
+          errBox.appendChild(errDesc);
+          errBox.appendChild(retryBtn);
+          container.appendChild(errBox);
+          return;
+        }
+
+        var query = state.searchQuery.trim().toLowerCase();
+        var filtered = SAMPLE_HEROES.filter(function (hero) {
+          var roleMatch = state.roleFilter === "All" || hero.role === state.roleFilter;
+          var textMatch = !query || hero.name.toLowerCase().indexOf(query) !== -1 || hero.specialty.toLowerCase().indexOf(query) !== -1 || hero.lane.toLowerCase().indexOf(query) !== -1;
+          return roleMatch && textMatch;
+        });
+
+        if (filtered.length === 0) {
+          var noMatchBox = document.createElement("div");
+          noMatchBox.className = "state-box";
+          var nmTitle = document.createElement("h4");
+          nmTitle.className = "state-title";
+          nmTitle.textContent = "Tidak ada hero yang cocok dengan filter";
+          var nmDesc = document.createElement("p");
+          nmDesc.className = "state-desc";
+          nmDesc.textContent = "Ubah kata kunci pencarian atau reset filter role untuk menampilkan semua 24 hero sampel.";
+          var resetFilterBtn = document.createElement("button");
+          resetFilterBtn.type = "button";
+          resetFilterBtn.className = "btn btn-sm";
+          resetFilterBtn.textContent = "Reset Filter";
+          resetFilterBtn.addEventListener("click", function () {
+            state.searchQuery = "";
+            state.roleFilter = "All";
+            document.getElementById("hero-search").value = "";
+            renderHeroPicker();
+          });
+          noMatchBox.appendChild(nmTitle);
+          noMatchBox.appendChild(nmDesc);
+          noMatchBox.appendChild(resetFilterBtn);
+          container.appendChild(noMatchBox);
+          return;
+        }
+
+        var usage = getHeroUsageMap();
+        var grid = document.createElement("div");
+        grid.className = "hero-grid";
+
+        filtered.forEach(function (hero) {
+          var status = usage[hero.id] || null;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "hero-pick-btn";
+          if (status) {
+            btn.disabled = true;
+          }
+
+          var top = document.createElement("div");
+          top.className = "hero-pick-top";
+
+          var mono = document.createElement("span");
+          mono.className = "hero-mono-badge";
+          mono.textContent = getHeroMonogram(hero.name);
+          top.appendChild(mono);
+
+          if (status) {
+            var stSpan = document.createElement("span");
+            stSpan.className = "hero-status-pill";
+            stSpan.textContent = status;
+            top.appendChild(stSpan);
+          }
+
+          var nameEl = document.createElement("div");
+          nameEl.className = "hero-pick-name";
+          nameEl.textContent = hero.name;
+
+          var roleEl = document.createElement("div");
+          roleEl.className = "hero-pick-role";
+          roleEl.textContent = hero.role + " - " + hero.lane;
+
+          btn.appendChild(top);
+          btn.appendChild(nameEl);
+          btn.appendChild(roleEl);
+
+          btn.addEventListener("click", function () {
+            assignHeroToActiveSlot(hero);
+          });
+
+          grid.appendChild(btn);
+        });
+
+        container.appendChild(grid);
+      }
+
+      function simulateHeroSync() {
+        state.apiState = "loading";
+        renderHeroPicker();
+        setStatusReadout("Menyinkronkan JSON hero dari arena.rone.dev...");
+        setTimeout(function () {
+          state.apiState = "ready";
+          renderHeroPicker();
+          setStatusReadout("Sinkronisasi selesai: 24 hero sampel siap digunakan.");
+        }, 600);
+      }
+
+      function assignHeroToActiveSlot(hero) {
+        var target = getActiveTarget();
+        pushHistory();
+        var arr = getSlotArray(target.team, target.type);
+        arr[target.index] = hero.id;
+        state.lastAnimatedSlotKey = target.team + "-" + target.type + "-" + target.index;
+
+        if (state.scene !== "draft") {
+          state.scene = "draft";
+          renderSceneVisibility();
+        }
+
+        showLockinToast(target.team, target.type, target.index, hero);
+        setStatusReadout(hero.name + " masuk ke " + target.team.toUpperCase() + " " + target.type.toUpperCase() + " " + (target.index + 1));
+
+        if (state.autoAdvance) {
+          if (state.customTarget) {
+            state.customTarget = null;
+          } else if (state.activeStepIdx < DRAFT_SEQUENCE.length - 1) {
+            state.activeStepIdx += 1;
+          }
+          state.draftTimer = 30;
+        }
+
+        renderAll();
+      }
+
+      function renderIngameRosterControls() {
+        renderTeamRosterControls("blue", "ig-panel-blue-roster");
+        renderTeamRosterControls("red", "ig-panel-red-roster");
+      }
+
+      function renderTeamRosterControls(team, containerId) {
+        var container = document.getElementById(containerId);
+        container.innerHTML = "";
+        var picks = team === "blue" ? state.draft.bluePicks : state.draft.redPicks;
+        var statuses = team === "blue" ? state.ingame.blueStatus : state.ingame.redStatus;
+        var players = team === "blue" ? state.match.bluePlayers : state.match.redPlayers;
+
+        for (var i = 0; i < 5; i += 1) {
+          (function (idx) {
+            var hero = picks[idx] ? getHeroById(picks[idx]) : null;
+            var st = statuses[idx];
+
+            var row = document.createElement("div");
+            row.className = "roster-control-item";
+
+            var lbl = document.createElement("span");
+            lbl.className = "roster-control-label";
+            lbl.textContent = (team === "blue" ? "Blue " : "Red ") + (idx + 1) + ": " + (hero ? hero.name : "Belum pick") + " (" + players[idx] + ")";
+
+            var actions = document.createElement("div");
+            actions.className = "toolbar-group";
+
+            var ultBtn = document.createElement("button");
+            ultBtn.type = "button";
+            ultBtn.className = "btn btn-sm";
+            ultBtn.setAttribute("aria-pressed", st.ult ? "true" : "false");
+            ultBtn.textContent = st.ult ? "ULT READY" : "ULT CD";
+            ultBtn.addEventListener("click", function () {
+              st.ult = !st.ult;
+              renderIngameOverlay();
+              renderIngameRosterControls();
+            });
+
+            var koBtn = document.createElement("button");
+            koBtn.type = "button";
+            koBtn.className = "btn btn-sm";
+            koBtn.setAttribute("aria-pressed", st.ko ? "true" : "false");
+            koBtn.textContent = st.ko ? "K.O." : "Hidup";
+            koBtn.addEventListener("click", function () {
+              st.ko = !st.ko;
+              renderIngameOverlay();
+              renderIngameRosterControls();
+            });
+
+            actions.appendChild(ultBtn);
+            actions.appendChild(koBtn);
+            row.appendChild(lbl);
+            row.appendChild(actions);
+            container.appendChild(row);
+          })(i);
+        }
+      }
+
+      function buildPlayerInputs() {
+        buildSidePlayerInputs("blue", "blue-player-inputs");
+        buildSidePlayerInputs("red", "red-player-inputs");
+      }
+
+      function buildSidePlayerInputs(team, containerId) {
+        var container = document.getElementById(containerId);
+        container.innerHTML = "";
+        var players = team === "blue" ? state.match.bluePlayers : state.match.redPlayers;
+
+        for (var i = 0; i < 5; i += 1) {
+          (function (idx) {
+            var group = document.createElement("div");
+            group.className = "field-group";
+            var id = "player-" + team + "-" + idx;
+
+            var lbl = document.createElement("label");
+            lbl.className = "field-label";
+            lbl.setAttribute("for", id);
+            lbl.textContent = "Pemain " + (team === "blue" ? "Blue" : "Red") + " " + (idx + 1) + " (" + LANE_LABELS[idx] + ")";
+
+            var inp = document.createElement("input");
+            inp.id = id;
+            inp.type = "text";
+            inp.className = "text-input";
+            inp.value = players[idx];
+            inp.addEventListener("input", function (e) {
+              players[idx] = e.target.value;
+              renderDraftOverlay();
+              renderIngameOverlay();
+              renderIngameRosterControls();
+            });
+
+            group.appendChild(lbl);
+            group.appendChild(inp);
+            container.appendChild(group);
+          })(i);
+        }
+      }
+
+      function syncTeamInputsFromState() {
+        document.getElementById("input-tournament").value = state.match.tournament;
+        document.getElementById("input-series-format").value = state.match.format;
+        document.getElementById("input-game-num").value = String(state.match.gameNumber);
+        document.getElementById("input-blue-name").value = state.match.blueName;
+        document.getElementById("input-red-name").value = state.match.redName;
+        document.getElementById("input-blue-score").value = String(state.match.blueSeries);
+        document.getElementById("input-red-score").value = String(state.match.redSeries);
+        document.getElementById("blue-gold-input").value = String(state.ingame.blue.gold);
+        document.getElementById("red-gold-input").value = String(state.ingame.red.gold);
+      }
+
+      function renderAll() {
+        renderDraftOverlay();
+        renderIngameOverlay();
+        renderSlotSelectorButtons();
+        renderHeroPicker();
+        renderIngameRosterControls();
+        syncTeamInputsFromState();
+      }
+
+      /* Event Wiring */
+      function bindEvents() {
+        document.getElementById("theme-toggle-btn").addEventListener("click", function () {
+          state.theme = state.theme === "dark" ? "light" : "dark";
+          if (state.theme === "light") {
+            document.documentElement.setAttribute("data-theme", "light");
+            this.textContent = "Mode Gelap";
+            this.setAttribute("aria-pressed", "true");
+          } else {
+            document.documentElement.removeAttribute("data-theme");
+            this.textContent = "Mode Terang";
+            this.setAttribute("aria-pressed", "false");
+          }
+        });
+
+        document.getElementById("motion-toggle-btn").addEventListener("click", function () {
+          state.reducedMotion = !state.reducedMotion;
+          document.documentElement.classList.toggle("reduced-motion", state.reducedMotion);
+          this.textContent = state.reducedMotion ? "Animasi Overlay: Minimal" : "Animasi Overlay: Aktif";
+          this.setAttribute("aria-pressed", state.reducedMotion ? "true" : "false");
+        });
+
+        document.querySelectorAll(".nav-tablist [role='tab']").forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            state.view = tab.dataset.view;
+            applyView();
+          });
+        });
+
+        document.getElementById("scene-draft-btn").addEventListener("click", function () {
+          state.scene = "draft";
+          renderSceneVisibility();
+          setStatusReadout("Stage beralih ke Scene Draft Pick.");
+        });
+
+        document.getElementById("scene-ingame-btn").addEventListener("click", function () {
+          state.scene = "ingame";
+          renderSceneVisibility();
+          setStatusReadout("Stage beralih ke Scene In-Game HUD.");
+        });
+
+        document.querySelectorAll(".backdrop-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.backdrop = btn.dataset.backdrop;
+            document.getElementById("overlay-canvas").setAttribute("data-backdrop", state.backdrop);
+            document.querySelectorAll(".backdrop-btn").forEach(function (b) {
+              b.setAttribute("aria-pressed", b.dataset.backdrop === state.backdrop ? "true" : "false");
+            });
+          });
+        });
+
+        document.querySelectorAll(".subtab-bar [role='tab']").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.subtab = btn.dataset.subtab;
+            renderSubtab();
+          });
+        });
+
+        document.getElementById("lockin-close-btn").addEventListener("click", hideLockinToast);
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            hideLockinToast();
+            state.ingame.activeEvent = null;
+            renderEventBanner();
+          }
+        });
+
+        /* Draft Controls */
+        document.getElementById("draft-prev-btn").addEventListener("click", function () {
+          state.customTarget = null;
+          if (state.activeStepIdx > 0) {
+            state.activeStepIdx -= 1;
+          }
+          renderAll();
+        });
+
+        document.getElementById("draft-next-btn").addEventListener("click", function () {
+          state.customTarget = null;
+          if (state.activeStepIdx < DRAFT_SEQUENCE.length - 1) {
+            state.activeStepIdx += 1;
+          }
+          renderAll();
+        });
+
+        document.getElementById("draft-undo-btn").addEventListener("click", function () {
+          if (state.history.length === 0) {
+            setStatusReadout("Tidak ada aksi draft untuk di-undo.");
+            return;
+          }
+          var prev = state.history.pop();
+          state.draft.blueBans = prev.blueBans;
+          state.draft.redBans = prev.redBans;
+          state.draft.bluePicks = prev.bluePicks;
+          state.draft.redPicks = prev.redPicks;
+          state.activeStepIdx = prev.activeStepIdx;
+          state.customTarget = prev.customTarget;
+          hideLockinToast();
+          setStatusReadout("Aksi terakhir dibatalkan (Undo).");
+          renderAll();
+        });
+
+        document.getElementById("draft-swap-btn").addEventListener("click", function () {
+          state.swapMode = !state.swapMode;
+          state.swapSource = null;
+          setStatusReadout(state.swapMode ? "Mode Swap aktif: klik dua slot Pick pada tim yang sama." : "Mode Swap dibatalkan.");
+          renderSlotSelectorButtons();
+        });
+
+        document.getElementById("draft-clear-slot-btn").addEventListener("click", function () {
+          var target = getActiveTarget();
+          pushHistory();
+          var arr = getSlotArray(target.team, target.type);
+          arr[target.index] = null;
+          setStatusReadout("Slot " + target.team.toUpperCase() + " " + target.type.toUpperCase() + " " + (target.index + 1) + " dikosongkan.");
+          renderAll();
+        });
+
+        document.getElementById("draft-reset-btn").addEventListener("click", function () {
+          pushHistory();
+          state.draft.blueBans = [null, null, null, null, null];
+          state.draft.redBans = [null, null, null, null, null];
+          state.draft.bluePicks = [null, null, null, null, null];
+          state.draft.redPicks = [null, null, null, null, null];
+          state.activeStepIdx = 0;
+          state.customTarget = null;
+          state.swapMode = false;
+          state.swapSource = null;
+          state.draftTimer = 30;
+          hideLockinToast();
+          setStatusReadout("Semua slot Draft Pick direset.");
+          renderAll();
+        });
+
+        document.getElementById("auto-advance-chk").addEventListener("change", function (e) {
+          state.autoAdvance = e.target.checked;
+        });
+
+        /* Draft Timer */
+        document.getElementById("timer-start-btn").addEventListener("click", function () {
+          if (state.draftTimerId) return;
+          state.draftTimerId = setInterval(function () {
+            if (state.draftTimer > 0) {
+              state.draftTimer -= 1;
+              document.getElementById("ov-draft-timer").textContent = String(state.draftTimer);
+            } else {
+              clearInterval(state.draftTimerId);
+              state.draftTimerId = null;
+            }
+          }, 1000);
+          setStatusReadout("Timer Draft Pick dimulai.");
+        });
+
+        document.getElementById("timer-pause-btn").addEventListener("click", function () {
+          if (state.draftTimerId) {
+            clearInterval(state.draftTimerId);
+            state.draftTimerId = null;
+            setStatusReadout("Timer Draft Pick dijeda.");
+          }
+        });
+
+        document.getElementById("timer-reset-btn").addEventListener("click", function () {
+          if (state.draftTimerId) {
+            clearInterval(state.draftTimerId);
+            state.draftTimerId = null;
+          }
+          state.draftTimer = 30;
+          document.getElementById("ov-draft-timer").textContent = "30";
+          setStatusReadout("Timer Draft Pick direset ke 30 detik.");
+        });
+
+        /* Hero Search, Filter, & API State Simulator */
+        document.getElementById("hero-search").addEventListener("input", function (e) {
+          state.searchQuery = e.target.value;
+          renderHeroPicker();
+        });
+
+        document.querySelectorAll(".role-filter-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.roleFilter = btn.dataset.role;
+            renderHeroPicker();
+          });
+        });
+
+        document.querySelectorAll(".api-state-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.apiState = btn.dataset.state;
+            renderHeroPicker();
+          });
+        });
+
+        /* In-Game Controls */
+        document.getElementById("ig-clock-start-btn").addEventListener("click", function () {
+          if (state.ingame.clockTimerId) return;
+          state.ingame.clockTimerId = setInterval(function () {
+            state.ingame.clockSeconds += 1;
+            document.getElementById("ig-clock").textContent = formatClock(state.ingame.clockSeconds);
+          }, 1000);
+          setStatusReadout("Match clock berjalan.");
+        });
+
+        document.getElementById("ig-clock-pause-btn").addEventListener("click", function () {
+          if (state.ingame.clockTimerId) {
+            clearInterval(state.ingame.clockTimerId);
+            state.ingame.clockTimerId = null;
+            setStatusReadout("Match clock dijeda.");
+          }
+        });
+
+        document.getElementById("ig-clock-reset-btn").addEventListener("click", function () {
+          if (state.ingame.clockTimerId) {
+            clearInterval(state.ingame.clockTimerId);
+            state.ingame.clockTimerId = null;
+          }
+          state.ingame.clockSeconds = 0;
+          renderIngameOverlay();
+          setStatusReadout("Match clock direset ke 00:00.");
+        });
+
+        document.getElementById("ig-clock-plus60-btn").addEventListener("click", function () {
+          state.ingame.clockSeconds += 60;
+          renderIngameOverlay();
+        });
+
+        document.querySelectorAll(".stat-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var side = btn.dataset.side;
+            var stat = btn.dataset.stat;
+            var delta = parseInt(btn.dataset.delta, 10);
+            var nextVal = Math.max(0, state.ingame[side][stat] + delta);
+            if (stat === "turrets") {
+              nextVal = Math.min(9, nextVal);
+            }
+            state.ingame[side][stat] = nextVal;
+            renderIngameOverlay();
+            syncTeamInputsFromState();
+          });
+        });
+
+        document.getElementById("blue-gold-input").addEventListener("input", function (e) {
+          var val = parseInt(e.target.value, 10);
+          state.ingame.blue.gold = isNaN(val) ? 0 : Math.max(0, val);
+          renderIngameOverlay();
+        });
+
+        document.getElementById("red-gold-input").addEventListener("input", function (e) {
+          var val = parseInt(e.target.value, 10);
+          state.ingame.red.gold = isNaN(val) ? 0 : Math.max(0, val);
+          renderIngameOverlay();
+        });
+
+        document.querySelectorAll(".event-trigger-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var team = document.getElementById("event-team-select").value;
+            state.ingame.activeEvent = { title: btn.dataset.event, team: team };
+            if (state.scene !== "ingame") {
+              state.scene = "ingame";
+              renderSceneVisibility();
+            }
+            renderEventBanner();
+            setStatusReadout("Banner event ditampilkan: " + btn.dataset.event + " (" + team.toUpperCase() + ").");
+          });
+        });
+
+        document.getElementById("event-hide-btn").addEventListener("click", function () {
+          state.ingame.activeEvent = null;
+          renderEventBanner();
+        });
+
+        document.getElementById("ig-event-hide-btn").addEventListener("click", function () {
+          state.ingame.activeEvent = null;
+          renderEventBanner();
+        });
+
+        /* Team & Match Info Inputs */
+        document.getElementById("input-tournament").addEventListener("input", function (e) {
+          state.match.tournament = e.target.value;
+          renderDraftOverlay();
+        });
+
+        document.getElementById("input-series-format").addEventListener("change", function (e) {
+          state.match.format = e.target.value;
+          renderDraftOverlay();
+        });
+
+        document.getElementById("input-game-num").addEventListener("input", function (e) {
+          var g = parseInt(e.target.value, 10);
+          state.match.gameNumber = isNaN(g) ? 1 : Math.min(7, Math.max(1, g));
+          renderDraftOverlay();
+        });
+
+        document.getElementById("input-blue-name").addEventListener("input", function (e) {
+          state.match.blueName = e.target.value;
+          renderDraftOverlay();
+          renderIngameOverlay();
+        });
+
+        document.getElementById("input-red-name").addEventListener("input", function (e) {
+          state.match.redName = e.target.value;
+          renderDraftOverlay();
+          renderIngameOverlay();
+        });
+
+        document.getElementById("input-blue-score").addEventListener("input", function (e) {
+          var s = parseInt(e.target.value, 10);
+          state.match.blueSeries = isNaN(s) ? 0 : Math.min(4, Math.max(0, s));
+          renderDraftOverlay();
+          renderIngameOverlay();
+        });
+
+        document.getElementById("input-red-score").addEventListener("input", function (e) {
+          var s = parseInt(e.target.value, 10);
+          state.match.redSeries = isNaN(s) ? 0 : Math.min(4, Math.max(0, s));
+          renderDraftOverlay();
+          renderIngameOverlay();
+        });
+
+        document.getElementById("swap-teams-btn").addEventListener("click", function () {
+          var tmpName = state.match.blueName;
+          state.match.blueName = state.match.redName;
+          state.match.redName = tmpName;
+
+          var tmpScore = state.match.blueSeries;
+          state.match.blueSeries = state.match.redSeries;
+          state.match.redSeries = tmpScore;
+
+          var tmpPlayers = state.match.bluePlayers.slice();
+          state.match.bluePlayers = state.match.redPlayers.slice();
+          state.match.redPlayers = tmpPlayers;
+
+          buildPlayerInputs();
+          renderAll();
+          setStatusReadout("Posisi Blue Side dan Red Side berhasil ditukar.");
+        });
+      }
+
+      buildPlayerInputs();
+      bindEvents();
+      applyView();
+      renderSubtab();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

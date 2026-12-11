@@ -1,0 +1,3436 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MLBB Broadcast Studio - Redesign Wireframe (shadcn/ui)</title>
+  <style>
+    :root {
+      --bg: #09090B;
+      --card: #111114;
+      --muted: #18181B;
+      --accent-hover: #202024;
+      --border: #27272A;
+      --border-control: #6B6B76;
+      --text: #FAFAFA;
+      --text-muted: #A1A1AA;
+      --primary-bg: #FAFAFA;
+      --primary-fg: #09090B;
+      --primary-hover: #E4E4E7;
+      --blue: #60A5FA;
+      --blue-solid: #2563EB;
+      --blue-bg: rgba(37, 99, 235, 0.14);
+      --blue-border: rgba(96, 165, 250, 0.45);
+      --red: #F87171;
+      --red-solid: #DC2626;
+      --red-bg: rgba(220, 38, 38, 0.14);
+      --red-border: rgba(248, 113, 113, 0.45);
+      --emerald: #34D399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(52, 211, 153, 0.45);
+      --amber: #FBBF24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.45);
+      --focus: #FBBF24;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --shadow-overlay: 0 20px 50px rgba(0, 0, 0, 0.55);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg: #F4F4F5;
+      --card: #FFFFFF;
+      --muted: #F4F4F5;
+      --accent-hover: #E4E4E7;
+      --border: #D4D4D8;
+      --border-control: #71717A;
+      --text: #09090B;
+      --text-muted: #52525B;
+      --primary-bg: #09090B;
+      --primary-fg: #FFFFFF;
+      --primary-hover: #27272A;
+      --blue: #1D4ED8;
+      --blue-solid: #1D4ED8;
+      --blue-bg: rgba(29, 78, 216, 0.08);
+      --blue-border: rgba(29, 78, 216, 0.35);
+      --red: #B91C1C;
+      --red-solid: #B91C1C;
+      --red-bg: rgba(185, 28, 28, 0.08);
+      --red-border: rgba(185, 28, 28, 0.35);
+      --emerald: #047857;
+      --emerald-bg: rgba(4, 120, 87, 0.09);
+      --emerald-border: rgba(4, 120, 87, 0.35);
+      --amber: #B45309;
+      --amber-bg: rgba(180, 83, 9, 0.09);
+      --amber-border: rgba(180, 83, 9, 0.35);
+      --focus: #1D4ED8;
+      --shadow-overlay: 0 20px 45px rgba(9, 9, 11, 0.16);
+      color-scheme: light;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a, select, input, textarea, [role="tab"] {
+      font: inherit;
+      color: inherit;
+    }
+
+    button, select, [role="tab"] {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .icon-sm {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* shadcn/ui Primitives */
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .card-desc {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 18px 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-control);
+      background-color: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      min-height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-bg);
+      color: var(--primary-fg);
+      border-color: var(--primary-bg);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-blue {
+      background-color: var(--blue-solid);
+      color: #FFFFFF;
+      border-color: var(--blue-solid);
+      font-weight: 600;
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-red {
+      background-color: var(--red-solid);
+      color: #FFFFFF;
+      border-color: var(--red-solid);
+      font-weight: 600;
+    }
+
+    .btn-red:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background-color: transparent;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--muted);
+    }
+
+    .btn-danger-outline {
+      border-color: var(--red-border);
+      color: var(--red);
+      background-color: var(--red-bg);
+    }
+
+    .input, .select {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-control);
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .input-sm, .select-sm {
+      min-height: 32px;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .field-hint {
+      margin: 4px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .field-error {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--red);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-control);
+      background-color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .badge-live {
+      border-color: var(--emerald-border);
+      background-color: var(--emerald-bg);
+      color: var(--emerald);
+    }
+
+    .badge-blue {
+      border-color: var(--blue-border);
+      background-color: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .badge-red {
+      border-color: var(--red-border);
+      background-color: var(--red-bg);
+      color: var(--red);
+    }
+
+    .badge-amber {
+      border-color: var(--amber-border);
+      background-color: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background-color: currentColor;
+      display: inline-block;
+    }
+
+    /* Tabs */
+    .tabs-list {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background-color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      flex-wrap: wrap;
+    }
+
+    .tab-trigger {
+      min-height: 30px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .tab-trigger[aria-selected="true"] {
+      background-color: var(--card);
+      color: var(--text);
+      border-color: var(--border-control);
+      font-weight: 600;
+    }
+
+    /* Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.shadcn-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .shadcn-table th {
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background-color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .shadcn-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .shadcn-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .shadcn-table tbody tr:hover td {
+      background-color: var(--muted);
+    }
+
+    /* Login View */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .login-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-square {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background-color: var(--primary-bg);
+      color: var(--primary-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .login-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 0;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      padding: 28px;
+    }
+
+    /* App Shell Layout */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 256px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background-color: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-switcher {
+      background-color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-section-label {
+      padding: 0 8px;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background-color: var(--muted);
+      color: var(--text);
+    }
+
+    .nav-item[aria-current="page"] {
+      background-color: var(--muted);
+      color: var(--text);
+      border-color: var(--border-control);
+      font-weight: 600;
+    }
+
+    .nav-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .main-column {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 56px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    .breadcrumb-muted {
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+
+    .breadcrumb-sep {
+      color: var(--text-muted);
+    }
+
+    .breadcrumb-current {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-content {
+      padding: 24px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Logo Thumbnails */
+    .logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-control);
+      background-color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-box-lg {
+      width: 56px;
+      height: 56px;
+      font-size: 14px;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 3px;
+    }
+
+    /* Grid Helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .overview-hero {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-tile {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--card);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Team Card */
+    .team-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lane-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg);
+      font-size: 12px;
+    }
+
+    .lane-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      min-width: 48px;
+    }
+
+    /* Live Console Specifics */
+    .live-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .slot-btn {
+      min-height: 54px;
+      padding: 6px 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-control);
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .slot-btn.is-active {
+      border-color: var(--amber);
+      background-color: var(--amber-bg);
+    }
+
+    .slot-btn.is-blue {
+      border-top: 2px solid var(--blue-solid);
+    }
+
+    .slot-btn.is-red {
+      border-top: 2px solid var(--red-solid);
+    }
+
+    .hero-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .hero-card-btn {
+      padding: 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-control);
+      background-color: var(--bg);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-card-btn:hover:not(:disabled) {
+      background-color: var(--muted);
+      border-color: var(--text);
+    }
+
+    /* Compact Live Preview Banner */
+    .obs-mini {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: #070B12;
+      color: #F4F4F5;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .obs-mini-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #27272A;
+    }
+
+    .obs-mini-stage {
+      display: grid;
+      grid-template-columns: 190px 1fr 190px;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .obs-prev-col {
+      background-color: #0D1420;
+      border: 1px solid #27272A;
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .obs-spotlight {
+      background-color: #0D1420;
+      border: 1px solid #3F3F46;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Dialog Modal */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.72);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .dialog-panel {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: var(--card);
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-overlay);
+    }
+
+    .dialog-panel-lg {
+      max-width: 780px;
+    }
+
+    .dialog-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dialog-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dialog-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Roster Matchup Auto-Preview */
+    .roster-preview-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: var(--muted);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Toast */
+    .toast-region {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background-color: var(--card);
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 13px;
+      box-shadow: var(--shadow-overlay);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Responsive Breakpoints */
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+    }
+
+    @media (max-width: 1080px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 268px;
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 180ms ease;
+      }
+
+      .sidebar.is-open {
+        transform: translateX(0);
+      }
+
+      .sidebar-backdrop.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background-color: rgba(0, 0, 0, 0.55);
+      }
+
+      .overview-hero,
+      .live-layout,
+      .obs-mini-stage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        padding: 0 14px;
+      }
+
+      .page-content {
+        padding: 16px;
+      }
+
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .roster-preview-box {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-picker-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .breadcrumb-muted {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <!-- VIEW 0: LOGIN -->
+  <div id="view-login" class="login-screen">
+    <header class="login-topbar">
+      <div class="brand-mark">
+        <span class="brand-square">ML</span>
+        <span>MLBB Broadcast Studio</span>
+        <span class="badge">Wireframe v2 (shadcn/ui)</span>
+      </div>
+      <button type="button" class="btn btn-sm" id="btn-theme-login" aria-label="Ganti tema terang atau gelap">
+        Tema: <span data-theme-label>Dark</span>
+      </button>
+    </header>
+
+    <main class="login-center">
+      <section class="card login-card" aria-labelledby="login-heading">
+        <div style="margin-bottom: 18px;">
+          <span class="badge" style="margin-bottom: 10px;">Operator Console</span>
+          <h1 id="login-heading" style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em;">
+            Masuk ke Broadcast Console
+          </h1>
+          <p style="margin: 4px 0 0; font-size: 13px; color: var(--text-muted);">
+            Kelola Event, Tim, Roster, dan Live OBS Overlay dalam satu alur terstruktur.
+          </p>
+        </div>
+
+        <form id="login-form" style="display: flex; flex-direction: column; gap: 14px;">
+          <div>
+            <label for="login-email" class="label">Email Operator</label>
+            <input id="login-email" type="email" class="input" value="operator@studio.local" required>
+          </div>
+          <div>
+            <label for="login-password" class="label">Password</label>
+            <input id="login-password" type="password" class="input" value="studio1234" required>
+            <p class="field-hint">Demo wireframe: klik Masuk untuk langsung mencoba alur lengkap.</p>
+          </div>
+          <p id="login-error" class="field-error hidden"></p>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 4px;">
+            Masuk ke Studio
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- AUTHENTICATED WORKSPACE SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi Studio">
+      <div class="brand-mark" style="padding: 4px 6px;">
+        <span class="brand-square">ML</span>
+        <div style="min-width: 0;">
+          <div style="font-size: 13px; font-weight: 700; line-height: 1.2;">Broadcast Studio</div>
+          <div style="font-size: 11px; font-weight: 400; color: var(--text-muted);">Wireframe Redesain</div>
+        </div>
+      </div>
+
+      <!-- Active Event Switcher -->
+      <div class="sidebar-switcher">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+          <label for="sidebar-event-select" style="font-size: 11px; font-weight: 600; color: var(--text-muted);">
+            EVENT AKTIF
+          </label>
+          <span class="badge badge-live" id="sidebar-event-format">BO3</span>
+        </div>
+        <select id="sidebar-event-select" class="select select-sm" aria-label="Pilih Event Aktif"></select>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-open-new-event-sidebar" style="width: 100%;">
+          + Generate Event Baru
+        </button>
+      </div>
+
+      <!-- Navigation Groups -->
+      <nav style="display: flex; flex-direction: column; gap: 16px;">
+        <div>
+          <div class="nav-section-label">Persiapan Event</div>
+          <div class="nav-list">
+            <button type="button" class="nav-item" data-nav="overview">
+              <span class="nav-item-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                <span>Overview Event</span>
+              </span>
+            </button>
+            <button type="button" class="nav-item" data-nav="events">
+              <span class="nav-item-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></svg>
+                <span>Daftar Event</span>
+              </span>
+              <span class="badge tabular" id="nav-count-events">0</span>
+            </button>
+            <button type="button" class="nav-item" data-nav="teams">
+              <span class="nav-item-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Tim &amp; Daftar Pemain</span>
+              </span>
+              <span class="badge tabular" id="nav-count-teams">0</span>
+            </button>
+            <button type="button" class="nav-item" data-nav="matches">
+              <span class="nav-item-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                <span>Jadwal Match</span>
+              </span>
+              <span class="badge tabular" id="nav-count-matches">0</span>
+            </button>
+            <button type="button" class="nav-item" data-nav="stats">
+              <span class="nav-item-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                <span>Statistik Event</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="nav-section-label">Siaran Live</div>
+          <div class="nav-list">
+            <button type="button" class="nav-item" data-nav="live">
+              <span class="nav-item-left">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span>Live Control Panel</span>
+              </span>
+              <span class="badge badge-live"><span class="dot"></span>LIVE</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div style="min-width: 0;">
+          <div style="font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="sidebar-user-email">
+            operator@studio.local
+          </div>
+          <div style="font-size: 11px; color: var(--text-muted);">Broadcast Producer</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-logout">Keluar</button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-label="Buka menu navigasi">
+            Menu
+          </button>
+          <div class="breadcrumb">
+            <span class="breadcrumb-muted" id="topbar-event-name">MPL ID Season 15</span>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current" id="topbar-page-title">Overview Event</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-sm" id="btn-open-obs-modal">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>URL OBS</span>
+          </button>
+          <button type="button" class="btn btn-sm" id="btn-theme-app">
+            Tema: <span data-theme-label>Dark</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="page-content" class="page-content"></main>
+    </div>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="dialog-backdrop" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <div id="dialog-panel" class="dialog-panel">
+      <div class="dialog-head">
+        <div>
+          <h2 id="dialog-title" class="card-title">Modal</h2>
+          <p id="dialog-subtitle" class="card-desc"></p>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="dialog-close" aria-label="Tutup dialog">Tutup</button>
+      </div>
+      <div id="dialog-body" class="dialog-body"></div>
+      <div id="dialog-foot" class="dialog-foot"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const LANES = [
+        { key: 'exp', label: 'EXP Lane' },
+        { key: 'jungle', label: 'Jungler' },
+        { key: 'mid', label: 'Mid Lane' },
+        { key: 'gold', label: 'Gold Lane' },
+        { key: 'roam', label: 'Roamer' }
+      ];
+
+      const DRAFT_SEQUENCE = [
+        { team: 'blue', type: 'ban', index: 0, label: 'BLUE BAN 1' },
+        { team: 'red', type: 'ban', index: 0, label: 'RED BAN 1' },
+        { team: 'blue', type: 'ban', index: 1, label: 'BLUE BAN 2' },
+        { team: 'red', type: 'ban', index: 1, label: 'RED BAN 2' },
+        { team: 'blue', type: 'pick', index: 0, label: 'BLUE PICK 1' },
+        { team: 'red', type: 'pick', index: 0, label: 'RED PICK 1' },
+        { team: 'red', type: 'pick', index: 1, label: 'RED PICK 2' },
+        { team: 'blue', type: 'pick', index: 1, label: 'BLUE PICK 2' },
+        { team: 'blue', type: 'pick', index: 2, label: 'BLUE PICK 3' },
+        { team: 'red', type: 'pick', index: 2, label: 'RED PICK 3' },
+        { team: 'red', type: 'ban', index: 2, label: 'RED BAN 3' },
+        { team: 'blue', type: 'ban', index: 2, label: 'BLUE BAN 3' },
+        { team: 'red', type: 'ban', index: 3, label: 'RED BAN 4' },
+        { team: 'blue', type: 'ban', index: 3, label: 'BLUE BAN 4' },
+        { team: 'red', type: 'pick', index: 3, label: 'RED PICK 4' },
+        { team: 'blue', type: 'pick', index: 3, label: 'BLUE PICK 4' },
+        { team: 'blue', type: 'pick', index: 4, label: 'BLUE PICK 5' },
+        { team: 'red', type: 'pick', index: 4, label: 'RED PICK 5' }
+      ];
+
+      const HEROES = [
+        { id: 1, name: 'Fanny', role: 'Assassin', lane: 'Jungle', wr: 52.4, pr: 11.2, br: 68.5 },
+        { id: 2, name: 'Zhuxin', role: 'Mage', lane: 'Mid Lane', wr: 54.1, pr: 14.8, br: 59.0 },
+        { id: 3, name: 'Suyou', role: 'Assassin', lane: 'Jungle', wr: 53.6, pr: 18.4, br: 41.2 },
+        { id: 4, name: 'Mathilda', role: 'Support', lane: 'Roam', wr: 51.8, pr: 12.1, br: 38.4 },
+        { id: 5, name: 'Hylos', role: 'Tank', lane: 'Roam', wr: 55.2, pr: 15.9, br: 34.0 },
+        { id: 6, name: 'Phoveus', role: 'Fighter', lane: 'EXP Lane', wr: 53.0, pr: 16.5, br: 29.5 },
+        { id: 7, name: 'Harith', role: 'Mage', lane: 'Gold Lane', wr: 52.9, pr: 17.3, br: 31.1 },
+        { id: 8, name: 'Granger', role: 'Marksman', lane: 'Gold Lane', wr: 54.4, pr: 21.6, br: 47.2 },
+        { id: 9, name: 'Arlott', role: 'Fighter', lane: 'EXP Lane', wr: 50.7, pr: 13.8, br: 19.8 },
+        { id: 10, name: 'Joy', role: 'Assassin', lane: 'Jungle', wr: 53.1, pr: 10.4, br: 36.6 },
+        { id: 11, name: 'Chou', role: 'Fighter', lane: 'Roam', wr: 49.8, pr: 14.0, br: 11.4 },
+        { id: 12, name: 'Luo Yi', role: 'Mage', lane: 'Mid Lane', wr: 51.5, pr: 12.7, br: 22.3 },
+        { id: 13, name: 'Moskov', role: 'Marksman', lane: 'Gold Lane', wr: 50.9, pr: 15.1, br: 14.5 },
+        { id: 14, name: 'Tigreal', role: 'Tank', lane: 'Roam', wr: 51.2, pr: 16.2, br: 9.7 }
+      ];
+
+      const STATE = {
+        theme: 'dark',
+        isAuthenticated: false,
+        userEmail: 'operator@studio.local',
+        currentView: 'overview',
+        activeEventId: 'evt-1',
+        activeMatchId: 'mat-1',
+        liveSceneTab: 'draft',
+        showMiniPreview: true,
+        heroSearch: '',
+        heroRoleFilter: 'All',
+        statsSearch: '',
+        statsRoleFilter: 'All',
+        teamSearch: '',
+        events: [
+          {
+            id: 'evt-1',
+            name: 'MPL ID Season 15 - Playoff',
+            slug: 'mpl-id-s15-playoff',
+            defaultFormat: 'BO5',
+            eventLogo: null,
+            sponsorLogo: null,
+            sponsorName: 'Partner Studio',
+            status: 'Aktif'
+          },
+          {
+            id: 'evt-2',
+            name: 'Campus Cup National Finals',
+            slug: 'campus-cup-finals',
+            defaultFormat: 'BO3',
+            eventLogo: null,
+            sponsorLogo: null,
+            sponsorName: 'Campus Tech',
+            status: 'Arsip'
+          }
+        ],
+        teams: [
+          {
+            id: 'team-1',
+            eventId: 'evt-1',
+            name: 'Team Alpha',
+            tag: 'ALP',
+            coach: 'Coach Adrian',
+            logo: null,
+            players: ['Lutpiii', 'Kairi', 'Sanz', 'CW', 'Kiboy']
+          },
+          {
+            id: 'team-2',
+            eventId: 'evt-1',
+            name: 'Team Bravo',
+            tag: 'BRV',
+            coach: 'Coach Khezcute',
+            logo: null,
+            players: ['Dyrennn', 'Sutsujin', 'Rinz', 'Skylar', 'Idok']
+          },
+          {
+            id: 'team-3',
+            eventId: 'evt-1',
+            name: 'Team Charlie',
+            tag: 'CHR',
+            coach: 'Coach Yeb',
+            logo: null,
+            players: ['Faviannn', 'Aeronshikii', 'Yehezkiel', 'Widy', 'Aran']
+          },
+          {
+            id: 'team-4',
+            eventId: 'evt-1',
+            name: 'Team Delta',
+            tag: 'DLT',
+            coach: 'Coach Bam',
+            logo: null,
+            players: ['Xorn', 'CikuGais', 'Stormie', 'YumS', 'Kramm']
+          },
+          {
+            id: 'team-5',
+            eventId: 'evt-2',
+            name: 'UI Esports',
+            tag: 'UIE',
+            coach: 'Coach Raka',
+            logo: null,
+            players: ['Riko', 'Damar', 'Bima', 'Tito', 'Aldi']
+          },
+          {
+            id: 'team-6',
+            eventId: 'evt-2',
+            name: 'ITB Vanguard',
+            tag: 'ITB',
+            coach: 'Coach Nando',
+            logo: null,
+            players: ['Hendra', 'Satria', 'Bagas', 'Farhan', 'Deni']
+          }
+        ],
+        matches: [
+          {
+            id: 'mat-1',
+            eventId: 'evt-1',
+            label: 'Upper Bracket Final',
+            blueTeamId: 'team-1',
+            redTeamId: 'team-2',
+            format: 'BO5',
+            gameNumber: 2,
+            blueScore: 1,
+            redScore: 0,
+            status: 'Live',
+            bluePlayersOverride: null,
+            redPlayersOverride: null,
+            previousGame: {
+              gameNumber: 1,
+              blueTeamId: 'team-1',
+              redTeamId: 'team-2',
+              bluePicks: [6, 3, 2, 8, 5],
+              redPicks: [9, 10, 12, 7, 4],
+              winner: 'blue'
+            },
+            draft: {
+              activeStep: 2,
+              draftLocked: false,
+              timerSeconds: 28,
+              timerRunning: false,
+              blueBans: [1, null, null, null, null],
+              redBans: [14, null, null, null, null],
+              bluePicks: [null, null, null, null, null],
+              redPicks: [null, null, null, null, null],
+              lastHeroId: 1
+            },
+            ingame: {
+              clockSeconds: 615,
+              blueKills: 8,
+              redKills: 5,
+              blueGold: 34200,
+              redGold: 30800,
+              blueTurrets: 4,
+              redTurrets: 2,
+              blueTurtles: 2,
+              redTurtles: 1,
+              blueLords: 1,
+              redLords: 0
+            },
+            analysis: {
+              blueRating: 8.1,
+              redRating: 7.4,
+              blueIdentity: 'EARLY PICKOFF & TEMPOS',
+              redIdentity: 'SCALING TEAMFIGHT'
+            }
+          },
+          {
+            id: 'mat-2',
+            eventId: 'evt-1',
+            label: 'Lower Bracket Semifinal',
+            blueTeamId: 'team-3',
+            redTeamId: 'team-4',
+            format: 'BO5',
+            gameNumber: 1,
+            blueScore: 0,
+            redScore: 0,
+            status: 'Terjadwal',
+            bluePlayersOverride: null,
+            redPlayersOverride: null,
+            previousGame: null,
+            draft: {
+              activeStep: 0,
+              draftLocked: false,
+              timerSeconds: 30,
+              timerRunning: false,
+              blueBans: [null, null, null, null, null],
+              redBans: [null, null, null, null, null],
+              bluePicks: [null, null, null, null, null],
+              redPicks: [null, null, null, null, null],
+              lastHeroId: null
+            },
+            ingame: {
+              clockSeconds: 0,
+              blueKills: 0,
+              redKills: 0,
+              blueGold: 0,
+              redGold: 0,
+              blueTurrets: 0,
+              redTurrets: 0,
+              blueTurtles: 0,
+              redTurtles: 0,
+              blueLords: 0,
+              redLords: 0
+            },
+            analysis: {
+              blueRating: 7.5,
+              redRating: 7.5,
+              blueIdentity: 'BALANCED DRAFT',
+              redIdentity: 'BALANCED DRAFT'
+            }
+          }
+        ],
+        eventHeroHistory: {
+          'evt-1': {
+            1: { picks: 2, bans: 3, wins: 1 },
+            2: { picks: 3, bans: 1, wins: 2 },
+            3: { picks: 3, bans: 2, wins: 2 },
+            4: { picks: 2, bans: 1, wins: 1 },
+            5: { picks: 2, bans: 2, wins: 2 },
+            6: { picks: 3, bans: 1, wins: 2 },
+            7: { picks: 2, bans: 1, wins: 1 },
+            8: { picks: 3, bans: 2, wins: 2 },
+            9: { picks: 2, bans: 0, wins: 0 },
+            10: { picks: 1, bans: 2, wins: 0 },
+            12: { picks: 2, bans: 1, wins: 1 },
+            14: { picks: 1, bans: 1, wins: 0 }
+          },
+          'evt-2': {}
+        }
+      };
+
+      let timerInterval = null;
+
+      function slugify(str) {
+        return String(str || '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'event-room';
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getActiveEvent() {
+        return STATE.events.find((e) => e.id === STATE.activeEventId) || STATE.events[0];
+      }
+
+      function getEventTeams(eventId) {
+        return STATE.teams.filter((t) => t.eventId === eventId);
+      }
+
+      function getEventMatches(eventId) {
+        return STATE.matches.filter((m) => m.eventId === eventId);
+      }
+
+      function getTeamById(teamId) {
+        return STATE.teams.find((t) => t.id === teamId) || null;
+      }
+
+      function getHeroById(heroId) {
+        return HEROES.find((h) => h.id === Number(heroId)) || null;
+      }
+
+      function getActiveMatch() {
+        const evt = getActiveEvent();
+        const evtMatches = getEventMatches(evt.id);
+        let found = evtMatches.find((m) => m.id === STATE.activeMatchId);
+        if (!found && evtMatches.length > 0) {
+          found = evtMatches[0];
+          STATE.activeMatchId = found.id;
+        }
+        return found || null;
+      }
+
+      function getMatchPlayers(match, side) {
+        const override = side === 'blue' ? match.bluePlayersOverride : match.redPlayersOverride;
+        if (Array.isArray(override) && override.length === 5) {
+          return override;
+        }
+        const team = getTeamById(side === 'blue' ? match.blueTeamId : match.redTeamId);
+        return team ? team.players : ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5'];
+      }
+
+      function renderLogoBox(logoUrl, fallbackText, sizeClass) {
+        const cls = sizeClass ? `logo-box ${sizeClass}` : 'logo-box';
+        if (logoUrl) {
+          return `<span class="${cls}"><img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(fallbackText)}"></span>`;
+        }
+        return `<span class="${cls}">${escapeHtml(fallbackText)}</span>`;
+      }
+
+      function showToast(text, tone) {
+        const region = document.getElementById('toast-region');
+        const item = document.createElement('div');
+        item.className = 'toast';
+        const dotColor = tone === 'error' ? 'var(--red)' : tone === 'live' ? 'var(--emerald)' : 'var(--blue)';
+        item.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="dot" style="background:${dotColor};flex-shrink:0;"></span>
+            <span>${escapeHtml(text)}</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" aria-label="Tutup notifikasi">OK</button>
+        `;
+        const closeBtn = item.querySelector('button');
+        closeBtn.addEventListener('click', () => item.remove());
+        region.appendChild(item);
+        setTimeout(() => {
+          if (item.parentNode) {
+            item.remove();
+          }
+        }, 3800);
+      }
+
+      function copyText(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        showToast(`${label} disalin: ${text}`, 'live');
+      }
+
+      function setTheme(nextTheme) {
+        STATE.theme = nextTheme;
+        document.documentElement.setAttribute('data-theme', nextTheme);
+        document.querySelectorAll('[data-theme-label]').forEach((el) => {
+          el.textContent = nextTheme === 'dark' ? 'Dark' : 'Light';
+        });
+      }
+
+      function toggleTheme() {
+        setTheme(STATE.theme === 'dark' ? 'light' : 'dark');
+      }
+
+      function openDialog({ title, subtitle, bodyHtml, footHtml, large, onMount }) {
+        const backdrop = document.getElementById('dialog-backdrop');
+        const panel = document.getElementById('dialog-panel');
+        document.getElementById('dialog-title').textContent = title;
+        document.getElementById('dialog-subtitle').textContent = subtitle || '';
+        document.getElementById('dialog-body').innerHTML = bodyHtml;
+        document.getElementById('dialog-foot').innerHTML = footHtml || '';
+        panel.classList.toggle('dialog-panel-lg', Boolean(large));
+        backdrop.classList.remove('hidden');
+        if (typeof onMount === 'function') {
+          onMount();
+        }
+      }
+
+      function closeDialog() {
+        document.getElementById('dialog-backdrop').classList.add('hidden');
+      }
+
+      function getPreviousHeroStatus(match, heroId, originalTeamId) {
+        const d = match.draft;
+        const blueBanned = d.blueBans.includes(heroId);
+        const redBanned = d.redBans.includes(heroId);
+        if (blueBanned || redBanned) {
+          return { key: 'banned', label: 'BAN', badgeClass: 'badge-red' };
+        }
+        if (d.bluePicks.includes(heroId)) {
+          return match.blueTeamId === originalTeamId
+            ? { key: 'repicked', label: 'PICK ULANG', badgeClass: 'badge-live' }
+            : { key: 'stolen', label: 'DICURI', badgeClass: 'badge-amber' };
+        }
+        if (d.redPicks.includes(heroId)) {
+          return match.redTeamId === originalTeamId
+            ? { key: 'repicked', label: 'PICK ULANG', badgeClass: 'badge-live' }
+            : { key: 'stolen', label: 'DICURI', badgeClass: 'badge-amber' };
+        }
+        return { key: 'available', label: 'TERSEDIA', badgeClass: '' };
+      }
+
+      function getUsedHeroLabel(match, heroId) {
+        const d = match.draft;
+        if (d.blueBans.includes(heroId)) return 'BLUE BAN';
+        if (d.redBans.includes(heroId)) return 'RED BAN';
+        if (d.bluePicks.includes(heroId)) return 'BLUE PICK';
+        if (d.redPicks.includes(heroId)) return 'RED PICK';
+        return null;
+      }
+
+      function getEventStatsForEvent(eventId) {
+        return STATE.eventHeroHistory[eventId] || {};
+      }
+
+      function getEventTotalGames(eventId) {
+        const evtMatches = getEventMatches(eventId);
+        let total = 0;
+        evtMatches.forEach((m) => {
+          total += Math.max(0, (m.blueScore || 0) + (m.redScore || 0));
+        });
+        return Math.max(total, eventId === 'evt-1' ? 5 : 0);
+      }
+
+      function renderSidebarAndTopbar() {
+        const evt = getActiveEvent();
+        const teams = getEventTeams(evt.id);
+        const matches = getEventMatches(evt.id);
+
+        const select = document.getElementById('sidebar-event-select');
+        select.innerHTML = STATE.events
+          .map(
+            (e) =>
+              `<option value="${escapeHtml(e.id)}" ${e.id === evt.id ? 'selected' : ''}>${escapeHtml(e.name)}</option>`
+          )
+          .join('');
+
+        document.getElementById('sidebar-event-format').textContent = evt.defaultFormat;
+        document.getElementById('nav-count-events').textContent = String(STATE.events.length);
+        document.getElementById('nav-count-teams').textContent = String(teams.length);
+        document.getElementById('nav-count-matches').textContent = String(matches.length);
+        document.getElementById('sidebar-user-email').textContent = STATE.userEmail;
+        document.getElementById('topbar-event-name').textContent = evt.name;
+
+        const titles = {
+          overview: 'Overview Event',
+          events: 'Daftar Event',
+          teams: 'Tim & Daftar Pemain',
+          matches: 'Jadwal Match',
+          stats: 'Statistik Event',
+          live: 'Live Control Panel'
+        };
+        document.getElementById('topbar-page-title').textContent = titles[STATE.currentView] || 'Studio';
+
+        document.querySelectorAll('.nav-item[data-nav]').forEach((btn) => {
+          const isCurrent = btn.getAttribute('data-nav') === STATE.currentView;
+          if (isCurrent) {
+            btn.setAttribute('aria-current', 'page');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      function renderView() {
+        renderSidebarAndTopbar();
+        const container = document.getElementById('page-content');
+        const evt = getActiveEvent();
+
+        if (STATE.currentView === 'overview') {
+          container.innerHTML = renderOverviewView(evt);
+          bindOverviewView(evt);
+        } else if (STATE.currentView === 'events') {
+          container.innerHTML = renderEventsView();
+          bindEventsView();
+        } else if (STATE.currentView === 'teams') {
+          container.innerHTML = renderTeamsView(evt);
+          bindTeamsView(evt);
+        } else if (STATE.currentView === 'matches') {
+          container.innerHTML = renderMatchesView(evt);
+          bindMatchesView(evt);
+        } else if (STATE.currentView === 'stats') {
+          container.innerHTML = renderStatsView(evt);
+          bindStatsView(evt);
+        } else if (STATE.currentView === 'live') {
+          container.innerHTML = renderLiveView(evt);
+          bindLiveView(evt);
+        }
+      }
+
+      function renderOverviewView(evt) {
+        const teams = getEventTeams(evt.id);
+        const matches = getEventMatches(evt.id);
+        const activeMatch = getActiveMatch();
+        const baseOrigin = window.location.origin || 'http://localhost:8000';
+        const urls = [
+          { label: 'Master Auto-Scene (Recommended OBS)', url: `${baseOrigin}/overlay/${evt.slug}` },
+          { label: 'Draft Pick Overlay', url: `${baseOrigin}/overlay/draft/${evt.slug}` },
+          { label: 'Draft Analysis Overlay', url: `${baseOrigin}/overlay/analysis/${evt.slug}` },
+          { label: 'In-Game HUD Overlay', url: `${baseOrigin}/overlay/ingame/${evt.slug}` }
+        ];
+
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Overview Event</h1>
+              <p class="page-subtitle">Ringkasan persiapan turnamen dan status room overlay sebelum siaran dimulai.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="ov-add-team">+ Tambah Tim</button>
+              <button type="button" class="btn" id="ov-new-match">+ Buat Match Baru</button>
+              <button type="button" class="btn btn-primary" id="ov-go-live">Buka Live Console</button>
+            </div>
+          </div>
+
+          <div class="overview-hero">
+            <section class="card">
+              <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:14px;">
+                    ${renderLogoBox(evt.eventLogo, 'EVT', 'logo-box-lg')}
+                    <div>
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <h2 style="margin:0;font-size:18px;font-weight:700;">${escapeHtml(evt.name)}</h2>
+                        <span class="badge badge-live">${escapeHtml(evt.status)}</span>
+                      </div>
+                      <div class="mono" style="margin-top:4px;font-size:12px;color:var(--text-muted);">
+                        Room Slug: /${escapeHtml(evt.slug)} | Format: ${escapeHtml(evt.defaultFormat)}
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-sm" id="ov-edit-event">Edit Branding Event</button>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--muted);">
+                  ${renderLogoBox(evt.sponsorLogo, 'SPN')}
+                  <div style="min-width:0;">
+                    <div style="font-size:11px;color:var(--text-muted);">Official Partner / Sponsor</div>
+                    <div style="font-size:13px;font-weight:600;">${escapeHtml(evt.sponsorName || 'Belum diatur')}</div>
+                  </div>
+                </div>
+
+                ${
+                  activeMatch
+                    ? (() => {
+                        const bt = getTeamById(activeMatch.blueTeamId);
+                        const rt = getTeamById(activeMatch.redTeamId);
+                        return `
+                          <div style="padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                            <div>
+                              <div style="font-size:11px;font-weight:600;color:var(--emerald);text-transform:uppercase;">Match Aktif - ${escapeHtml(activeMatch.label)}</div>
+                              <div style="margin-top:3px;font-size:15px;font-weight:700;">
+                                ${escapeHtml(bt ? bt.name : 'Blue')} <span class="tabular">(${activeMatch.blueScore} - ${activeMatch.redScore})</span> ${escapeHtml(rt ? rt.name : 'Red')}
+                              </div>
+                              <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(activeMatch.format)} - Game ${activeMatch.gameNumber}</div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" id="ov-jump-match">Masuk ke Live Control</button>
+                          </div>
+                        `;
+                      })()
+                    : `<div style="padding:14px;border:1px dashed var(--border-control);border-radius:var(--radius-md);text-align:center;">
+                        <p style="margin:0 0 8px;font-size:13px;color:var(--text-muted);">Belum ada match untuk event ini.</p>
+                        <button type="button" class="btn btn-primary btn-sm" id="ov-empty-new-match">Buat Match Pertama</button>
+                      </div>`
+                }
+              </div>
+            </section>
+
+            <div class="kpi-strip">
+              <div class="kpi-tile">
+                <div class="kpi-label">Tim Terdaftar</div>
+                <div class="kpi-val tabular">${teams.length}</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Match di Event Ini</div>
+                <div class="kpi-val tabular">${matches.length}</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Total Game Event</div>
+                <div class="kpi-val tabular">${getEventTotalGames(evt.id)}</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Status Kesiapan</div>
+                <div class="kpi-val" style="font-size:16px;color:var(--emerald);margin-top:8px;">
+                  ${teams.length >= 2 ? 'Siap Siaran' : 'Butuh Min. 2 Tim'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Browser Source OBS untuk Event Ini</h2>
+                <p class="card-desc">URL terikat ke room event aktif. Pasang sekali di OBS Studio sepanjang turnamen.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="grid-2">
+                ${urls
+                  .map(
+                    (u, idx) => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg);">
+                    <div style="min-width:0;">
+                      <div style="font-size:12px;font-weight:600;">${escapeHtml(u.label)}</div>
+                      <div class="mono" style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.url)}</div>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-copy-url="${escapeHtml(u.url)}" data-copy-label="${escapeHtml(u.label)}">Salin</button>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function bindOverviewView(evt) {
+        document.getElementById('ov-add-team').addEventListener('click', () => openTeamModal(null));
+        document.getElementById('ov-new-match').addEventListener('click', () => openNewMatchModal());
+        document.getElementById('ov-go-live').addEventListener('click', () => navigate('live'));
+        document.getElementById('ov-edit-event').addEventListener('click', () => openEventModal(evt));
+        const jump = document.getElementById('ov-jump-match');
+        if (jump) jump.addEventListener('click', () => navigate('live'));
+        const emptyNew = document.getElementById('ov-empty-new-match');
+        if (emptyNew) emptyNew.addEventListener('click', () => openNewMatchModal());
+        document.querySelectorAll('[data-copy-url]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            copyText(btn.getAttribute('data-copy-url'), btn.getAttribute('data-copy-label'));
+          });
+        });
+      }
+
+      function renderEventsView() {
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Daftar Event &amp; Generator Turnamen</h1>
+              <p class="page-subtitle">Generate event baru sekaligus membuat room overlay terpisah dan ruang statistik event.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="ev-btn-create">+ Generate Event Baru</button>
+          </div>
+
+          <section class="card">
+            <div class="table-wrap">
+              <table class="shadcn-table">
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Room Slug</th>
+                    <th>Format</th>
+                    <th>Tim</th>
+                    <th>Match</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${STATE.events
+                    .map((e) => {
+                      const tCount = getEventTeams(e.id).length;
+                      const mCount = getEventMatches(e.id).length;
+                      const isActive = e.id === STATE.activeEventId;
+                      return `
+                        <tr>
+                          <td>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                              ${renderLogoBox(e.eventLogo, 'EVT')}
+                              <div>
+                                <div style="font-weight:600;">${escapeHtml(e.name)}</div>
+                                <div style="font-size:11px;color:var(--text-muted);">Sponsor: ${escapeHtml(e.sponsorName || '-')}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="mono" style="font-size:12px;">/${escapeHtml(e.slug)}</td>
+                          <td><span class="badge">${escapeHtml(e.defaultFormat)}</span></td>
+                          <td class="tabular">${tCount}</td>
+                          <td class="tabular">${mCount}</td>
+                          <td>
+                            <span class="badge ${isActive ? 'badge-live' : ''}">${isActive ? 'Aktif di Console' : escapeHtml(e.status)}</span>
+                          </td>
+                          <td style="text-align:right;white-space:nowrap;">
+                            ${
+                              isActive
+                                ? ''
+                                : `<button type="button" class="btn btn-sm" data-activate-event="${escapeHtml(e.id)}">Aktifkan</button>`
+                            }
+                            <button type="button" class="btn btn-sm" data-edit-event="${escapeHtml(e.id)}">Edit</button>
+                          </td>
+                        </tr>
+                      `;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function bindEventsView() {
+        document.getElementById('ev-btn-create').addEventListener('click', () => openEventModal(null));
+        document.querySelectorAll('[data-activate-event]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            STATE.activeEventId = btn.getAttribute('data-activate-event');
+            const matches = getEventMatches(STATE.activeEventId);
+            STATE.activeMatchId = matches[0] ? matches[0].id : null;
+            showToast(`Event aktif diganti ke ${getActiveEvent().name}.`, 'live');
+            renderView();
+          });
+        });
+        document.querySelectorAll('[data-edit-event]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = STATE.events.find((e) => e.id === btn.getAttribute('data-edit-event'));
+            if (target) openEventModal(target);
+          });
+        });
+      }
+
+      function renderTeamsView(evt) {
+        const q = STATE.teamSearch.trim().toLowerCase();
+        const teams = getEventTeams(evt.id).filter(
+          (t) => !q || t.name.toLowerCase().includes(q) || t.tag.toLowerCase().includes(q) || t.coach.toLowerCase().includes(q)
+        );
+
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Tim &amp; Daftar Pemain</h1>
+              <p class="page-subtitle">Daftarkan tim, logo, coach, dan 5 roster utama sekali di sini agar saat buat match tinggal pilih tim.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input type="search" id="team-search-input" class="input input-sm" style="width:220px;" placeholder="Cari nama tim atau tag..." value="${escapeHtml(STATE.teamSearch)}">
+              <button type="button" class="btn btn-primary" id="team-btn-add">+ Tambah Tim</button>
+            </div>
+          </div>
+
+          ${
+            teams.length === 0
+              ? `<section class="card"><div class="card-body" style="text-align:center;padding:36px;">
+                  <p style="margin:0 0 12px;color:var(--text-muted);">Belum ada tim yang cocok pada event ini.</p>
+                  <button type="button" class="btn btn-primary" id="team-empty-add">+ Tambah Tim Pertama</button>
+                </div></section>`
+              : `<div class="grid-2">
+                  ${teams
+                    .map(
+                      (team) => `
+                    <section class="card team-card">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                        <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+                          ${renderLogoBox(team.logo, team.tag)}
+                          <div style="min-width:0;">
+                            <div style="display:flex;align-items:center;gap:7px;">
+                              <h2 style="margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(team.name)}</h2>
+                              <span class="badge mono">${escapeHtml(team.tag)}</span>
+                            </div>
+                            <div style="font-size:12px;color:var(--text-muted);">Coach: ${escapeHtml(team.coach)}</div>
+                          </div>
+                        </div>
+                        <div style="display:flex;gap:6px;">
+                          <button type="button" class="btn btn-sm" data-edit-team="${escapeHtml(team.id)}">Edit</button>
+                          <button type="button" class="btn btn-sm btn-danger-outline" data-delete-team="${escapeHtml(team.id)}">Hapus</button>
+                        </div>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:5px;">
+                        ${LANES.map(
+                          (lane, idx) => `
+                          <div class="lane-row">
+                            <span class="lane-tag">${escapeHtml(lane.label)}</span>
+                            <span style="font-weight:600;">${escapeHtml(team.players[idx] || '-')}</span>
+                          </div>
+                        `
+                        ).join('')}
+                      </div>
+                    </section>
+                  `
+                    )
+                    .join('')}
+                </div>`
+          }
+        `;
+      }
+
+      function bindTeamsView(evt) {
+        const search = document.getElementById('team-search-input');
+        search.addEventListener('input', (e) => {
+          STATE.teamSearch = e.target.value;
+          renderView();
+          const el = document.getElementById('team-search-input');
+          el.focus();
+          el.setSelectionRange(el.value.length, el.value.length);
+        });
+        document.getElementById('team-btn-add').addEventListener('click', () => openTeamModal(null));
+        const emptyAdd = document.getElementById('team-empty-add');
+        if (emptyAdd) emptyAdd.addEventListener('click', () => openTeamModal(null));
+
+        document.querySelectorAll('[data-edit-team]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const t = getTeamById(btn.getAttribute('data-edit-team'));
+            if (t) openTeamModal(t);
+          });
+        });
+
+        document.querySelectorAll('[data-delete-team]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const teamId = btn.getAttribute('data-delete-team');
+            const used = STATE.matches.some((m) => m.blueTeamId === teamId || m.redTeamId === teamId);
+            if (used) {
+              showToast('Tim sedang dipakai pada Jadwal Match aktif.', 'error');
+              return;
+            }
+            STATE.teams = STATE.teams.filter((t) => t.id !== teamId);
+            showToast('Tim dihapus dari roster event.', 'live');
+            renderView();
+          });
+        });
+      }
+
+      function renderMatchesView(evt) {
+        const matches = getEventMatches(evt.id);
+
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Jadwal Match</h1>
+              <p class="page-subtitle">Pilih Tim Blue dan Red dari database tim yang sudah terdaftar. Roster dan logo langsung terisi otomatis.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="match-btn-new">+ Buat Match Baru</button>
+          </div>
+
+          <section class="card">
+            <div class="table-wrap">
+              <table class="shadcn-table">
+                <thead>
+                  <tr>
+                    <th>Match / Babak</th>
+                    <th>Blue Side</th>
+                    <th>Skor</th>
+                    <th>Red Side</th>
+                    <th>Format &amp; Game</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${
+                    matches.length === 0
+                      ? `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);">Belum ada match terjadwal pada event ini.</td></tr>`
+                      : matches
+                          .map((m) => {
+                            const bt = getTeamById(m.blueTeamId);
+                            const rt = getTeamById(m.redTeamId);
+                            const isCurrent = m.id === STATE.activeMatchId;
+                            return `
+                              <tr>
+                                <td style="font-weight:600;">${escapeHtml(m.label)}</td>
+                                <td>
+                                  <div style="display:flex;align-items:center;gap:8px;">
+                                    ${renderLogoBox(bt?.logo, bt?.tag || 'BLU')}
+                                    <span style="font-weight:600;color:var(--blue);">${escapeHtml(bt ? bt.name : 'Blue')}</span>
+                                  </div>
+                                </td>
+                                <td class="tabular" style="font-weight:700;">${m.blueScore} - ${m.redScore}</td>
+                                <td>
+                                  <div style="display:flex;align-items:center;gap:8px;">
+                                    ${renderLogoBox(rt?.logo, rt?.tag || 'RED')}
+                                    <span style="font-weight:600;color:var(--red);">${escapeHtml(rt ? rt.name : 'Red')}</span>
+                                  </div>
+                                </td>
+                                <td>${escapeHtml(m.format)} - Game ${m.gameNumber}</td>
+                                <td><span class="badge ${m.status === 'Live' ? 'badge-live' : ''}">${escapeHtml(m.status)}</span></td>
+                                <td style="text-align:right;white-space:nowrap;">
+                                  <button type="button" class="btn btn-sm ${isCurrent ? 'btn-primary' : ''}" data-open-match="${escapeHtml(m.id)}">
+                                    ${isCurrent ? 'Sedang Live (Buka)' : 'Jalankan di Live Console'}
+                                  </button>
+                                </td>
+                              </tr>
+                            `;
+                          })
+                          .join('')
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function bindMatchesView() {
+        document.getElementById('match-btn-new').addEventListener('click', () => openNewMatchModal());
+        document.querySelectorAll('[data-open-match]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const matchId = btn.getAttribute('data-open-match');
+            STATE.matches.forEach((m) => {
+              if (m.eventId === STATE.activeEventId && m.status === 'Live') {
+                m.status = 'Terjadwal';
+              }
+            });
+            const target = STATE.matches.find((m) => m.id === matchId);
+            if (target) {
+              target.status = 'Live';
+              STATE.activeMatchId = target.id;
+            }
+            navigate('live');
+          });
+        });
+      }
+
+      function renderStatsView(evt) {
+        const stats = getEventStatsForEvent(evt.id);
+        const totalGames = getEventTotalGames(evt.id);
+        const roles = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
+        const q = STATE.statsSearch.trim().toLowerCase();
+
+        const rows = HEROES.filter((h) => {
+          const matchRole = STATE.statsRoleFilter === 'All' || h.role === STATE.statsRoleFilter;
+          const matchQ = !q || h.name.toLowerCase().includes(q) || h.lane.toLowerCase().includes(q);
+          return matchRole && matchQ;
+        }).map((h) => {
+          const s = stats[h.id] || { picks: 0, bans: 0, wins: 0 };
+          const wr = s.picks > 0 ? ((s.wins / s.picks) * 100).toFixed(1) + '%' : '-';
+          const presence = totalGames > 0 ? (((s.picks + s.bans) / totalGames) * 100).toFixed(0) + '%' : '0%';
+          return { ...h, ...s, wr, presence };
+        }).sort((a, b) => (b.picks + b.bans) - (a.picks + a.bans));
+
+        return `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Statistik Hero Event</h1>
+              <p class="page-subtitle">Akumulasi pick, ban, dan win rate sepanjang ${escapeHtml(evt.name)} (${totalGames} game tercatat).</p>
+            </div>
+            <input type="search" id="stats-search" class="input input-sm" style="width:220px;" placeholder="Cari hero..." value="${escapeHtml(STATE.statsSearch)}">
+          </div>
+
+          <div class="tabs-list" role="tablist" aria-label="Filter Role Hero">
+            ${roles
+              .map(
+                (r) =>
+                  `<button type="button" role="tab" class="tab-trigger" aria-selected="${STATE.statsRoleFilter === r}" data-stats-role="${r}">${r === 'All' ? 'Semua Role' : r}</button>`
+              )
+              .join('')}
+          </div>
+
+          <section class="card">
+            <div class="table-wrap">
+              <table class="shadcn-table">
+                <thead>
+                  <tr>
+                    <th>Hero</th>
+                    <th>Role / Lane</th>
+                    <th>Pick</th>
+                    <th>Ban</th>
+                    <th>Win</th>
+                    <th>Win Rate Event</th>
+                    <th>Presence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows
+                    .map(
+                      (r) => `
+                    <tr>
+                      <td style="font-weight:600;">${escapeHtml(r.name)}</td>
+                      <td style="color:var(--text-muted);">${escapeHtml(r.role)} - ${escapeHtml(r.lane)}</td>
+                      <td class="tabular" style="font-weight:600;">${r.picks}</td>
+                      <td class="tabular" style="color:var(--red);">${r.bans}</td>
+                      <td class="tabular" style="color:var(--emerald);">${r.wins}</td>
+                      <td class="tabular">${r.wr}</td>
+                      <td class="tabular">${r.presence}</td>
+                    </tr>
+                  `
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function bindStatsView() {
+        const inp = document.getElementById('stats-search');
+        inp.addEventListener('input', (e) => {
+          STATE.statsSearch = e.target.value;
+          renderView();
+          const el = document.getElementById('stats-search');
+          el.focus();
+          el.setSelectionRange(el.value.length, el.value.length);
+        });
+        document.querySelectorAll('[data-stats-role]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            STATE.statsRoleFilter = btn.getAttribute('data-stats-role');
+            renderView();
+          });
+        });
+      }
+
+      function renderLiveView(evt) {
+        const match = getActiveMatch();
+        if (!match) {
+          return `
+            <section class="card">
+              <div class="card-body" style="text-align:center;padding:42px;">
+                <h2 class="card-title">Belum Ada Match Aktif di ${escapeHtml(evt.name)}</h2>
+                <p class="card-desc" style="margin-bottom:14px;">Buat match dengan memilih 2 tim yang sudah terdaftar agar Live Console siap digunakan.</p>
+                <button type="button" class="btn btn-primary" id="live-empty-create">+ Buat Match Baru</button>
+              </div>
+            </section>
+          `;
+        }
+
+        const blueTeam = getTeamById(match.blueTeamId);
+        const redTeam = getTeamById(match.redTeamId);
+        const bluePlayers = getMatchPlayers(match, 'blue');
+        const redPlayers = getMatchPlayers(match, 'red');
+        const d = match.draft;
+        const activeStepObj = DRAFT_SEQUENCE[Math.min(d.activeStep, DRAFT_SEQUENCE.length - 1)];
+
+        return `
+          <!-- Match Header Strip -->
+          <section class="card">
+            <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 18px;">
+              <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                <span class="badge badge-live"><span class="dot"></span>${escapeHtml(match.label)}</span>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  ${renderLogoBox(blueTeam?.logo, blueTeam?.tag || 'BLU')}
+                  <span style="font-size:15px;font-weight:700;color:var(--blue);">${escapeHtml(blueTeam?.name || 'Blue')}</span>
+                  <span class="badge tabular" style="font-size:14px;padding:3px 10px;">${match.blueScore} - ${match.redScore}</span>
+                  <span style="font-size:15px;font-weight:700;color:var(--red);">${escapeHtml(redTeam?.name || 'Red')}</span>
+                  ${renderLogoBox(redTeam?.logo, redTeam?.tag || 'RED')}
+                </div>
+                <span class="badge mono">${escapeHtml(match.format)} | GAME ${match.gameNumber}</span>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="live-btn-swap">Tukar Side</button>
+                <button type="button" class="btn btn-sm" id="live-btn-sub">Ganti Sub / Roster</button>
+                <button type="button" class="btn btn-sm" id="live-btn-toggle-preview">
+                  ${STATE.showMiniPreview ? 'Sembunyikan Preview' : 'Tampilkan Preview'}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Compact Collapsible Mini Overlay Preview -->
+          ${STATE.showMiniPreview ? renderMiniOverlayPreview(evt, match, blueTeam, redTeam, bluePlayers, redPlayers, activeStepObj) : ''}
+
+          <!-- Scene Tabs -->
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div class="tabs-list" role="tablist" aria-label="Scene Live Overlay">
+              <button type="button" role="tab" class="tab-trigger" aria-selected="${STATE.liveSceneTab === 'draft'}" data-live-tab="draft">Draft Pick</button>
+              <button type="button" role="tab" class="tab-trigger" aria-selected="${STATE.liveSceneTab === 'analysis'}" data-live-tab="analysis">Draft Analysis</button>
+              <button type="button" role="tab" class="tab-trigger" aria-selected="${STATE.liveSceneTab === 'ingame'}" data-live-tab="ingame">In-Game HUD</button>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);">
+              Roster dan logo otomatis terbawa dari data tim. Tidak perlu isi ulang nama pemain.
+            </div>
+          </div>
+
+          ${
+            STATE.liveSceneTab === 'draft'
+              ? renderLiveDraftTab(evt, match, blueTeam, redTeam, bluePlayers, redPlayers, activeStepObj)
+              : STATE.liveSceneTab === 'analysis'
+                ? renderLiveAnalysisTab(match, blueTeam, redTeam)
+                : renderLiveInGameTab(match, blueTeam, redTeam)
+          }
+        `;
+      }
+
+      function renderMiniOverlayPreview(evt, match, blueTeam, redTeam, bluePlayers, redPlayers, activeStepObj) {
+        const d = match.draft;
+        const prev = match.previousGame;
+        const spotlightHero = getHeroById(d.lastHeroId);
+        const evtStats = getEventStatsForEvent(evt.id);
+        const spotlightStat = spotlightHero ? evtStats[spotlightHero.id] || { picks: 0, bans: 0, wins: 0 } : null;
+
+        const renderPrevCol = (side) => {
+          if (!prev) {
+            return `<div class="obs-prev-col" style="justify-content:center;align-items:center;color:#A1A1AA;font-size:11px;">Game 1 (Belum ada riwayat pick sebelumnya)</div>`;
+          }
+          const targetTeamId = side === 'blue' ? match.blueTeamId : match.redTeamId;
+          const prevPicks = targetTeamId === prev.blueTeamId ? prev.bluePicks : prev.redPicks;
+          const teamObj = side === 'blue' ? blueTeam : redTeam;
+          return `
+            <div class="obs-prev-col">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;border-bottom:1px solid #27272A;padding-bottom:4px;">
+                <span style="color:${side === 'blue' ? '#60A5FA' : '#F87171'};">${escapeHtml(teamObj?.tag || side.toUpperCase())}</span>
+                <span style="color:#A1A1AA;">GAME ${prev.gameNumber}</span>
+              </div>
+              ${prevPicks
+                .map((hid) => {
+                  const h = getHeroById(hid);
+                  const st = getPreviousHeroStatus(match, hid, targetTeamId);
+                  return `
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;">
+                      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h ? h.name : '-')}</span>
+                      <span class="badge ${st.badgeClass}" style="font-size:9px;padding:1px 5px;">${st.label}</span>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          `;
+        };
+
+        return `
+          <section class="obs-mini" aria-label="Preview Mini Overlay OBS">
+            <div class="obs-mini-head">
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${renderLogoBox(blueTeam?.logo, blueTeam?.tag || 'BLU')}
+                <span style="font-weight:700;font-size:13px;color:#60A5FA;">${escapeHtml(blueTeam?.name || 'Blue')}</span>
+                <span class="badge tabular">${match.blueScore}</span>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:11px;font-weight:700;color:#34D399;text-transform:uppercase;">${escapeHtml(evt.name)}</div>
+                <div style="font-size:10px;color:#A1A1AA;">${escapeHtml(match.format)} - GAME ${match.gameNumber} | ${d.draftLocked ? 'LOCKED' : escapeHtml(activeStepObj.label)} (${d.timerSeconds}s)</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;">
+                <span class="badge tabular">${match.redScore}</span>
+                <span style="font-weight:700;font-size:13px;color:#F87171;">${escapeHtml(redTeam?.name || 'Red')}</span>
+                ${renderLogoBox(redTeam?.logo, redTeam?.tag || 'RED')}
+              </div>
+            </div>
+
+            <div class="obs-mini-stage">
+              ${renderPrevCol('blue')}
+              <div class="obs-spotlight">
+                ${
+                  spotlightHero
+                    ? `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <div>
+                      <div style="font-size:10px;color:#A1A1AA;text-transform:uppercase;">Hero Spotlight</div>
+                      <div style="font-size:18px;font-weight:800;">${escapeHtml(spotlightHero.name)}</div>
+                      <div style="font-size:11px;color:#A1A1AA;">${escapeHtml(spotlightHero.role)} - ${escapeHtml(spotlightHero.lane)}</div>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                      <div style="padding:6px 10px;border:1px solid #27272A;border-radius:6px;text-align:center;">
+                        <div style="font-size:9px;color:#A1A1AA;">META WR</div>
+                        <div class="tabular" style="font-size:13px;font-weight:700;color:#34D399;">${spotlightHero.wr}%</div>
+                      </div>
+                      <div style="padding:6px 10px;border:1px solid #27272A;border-radius:6px;text-align:center;">
+                        <div style="font-size:9px;color:#A1A1AA;">EVENT</div>
+                        <div class="tabular" style="font-size:13px;font-weight:700;">P${spotlightStat.picks} B${spotlightStat.bans} W${spotlightStat.wins}</div>
+                      </div>
+                    </div>
+                  </div>
+                `
+                    : `<div style="text-align:center;font-size:12px;color:#A1A1AA;">Pilih hero dari panel untuk menampilkan Spotlight Statistik</div>`
+                }
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:6px;border-top:1px solid #27272A;">
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    ${d.bluePicks
+                      .map((hid, idx) => {
+                        const h = getHeroById(hid);
+                        return `<span class="badge badge-blue" style="font-size:10px;">${escapeHtml(bluePlayers[idx])}: ${escapeHtml(h ? h.name : '...')}</span>`;
+                      })
+                      .join('')}
+                  </div>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
+                    ${d.redPicks
+                      .map((hid, idx) => {
+                        const h = getHeroById(hid);
+                        return `<span class="badge badge-red" style="font-size:10px;">${escapeHtml(redPlayers[idx])}: ${escapeHtml(h ? h.name : '...')}</span>`;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+              </div>
+              ${renderPrevCol('red')}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderLiveDraftTab(evt, match, blueTeam, redTeam, bluePlayers, redPlayers, activeStepObj) {
+        const d = match.draft;
+        const prev = match.previousGame;
+        const evtStats = getEventStatsForEvent(evt.id);
+        const roles = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
+        const q = STATE.heroSearch.trim().toLowerCase();
+
+        const filteredHeroes = HEROES.filter((h) => {
+          const roleOk = STATE.heroRoleFilter === 'All' || h.role === STATE.heroRoleFilter;
+          const qOk = !q || h.name.toLowerCase().includes(q) || h.lane.toLowerCase().includes(q);
+          return roleOk && qOk;
+        });
+
+        const renderSlotsRow = (team, type, arr, players) => `
+          <div>
+            <div style="font-size:11px;font-weight:600;color:${team === 'blue' ? 'var(--blue)' : 'var(--red)'};margin-bottom:4px;">
+              ${team === 'blue' ? escapeHtml(blueTeam?.tag || 'BLUE') : escapeHtml(redTeam?.tag || 'RED')} ${type === 'ban' ? 'Bans' : 'Picks'}
+            </div>
+            <div class="slot-grid">
+              ${arr
+                .map((hid, idx) => {
+                  const hero = getHeroById(hid);
+                  const isActive =
+                    !d.draftLocked &&
+                    activeStepObj.team === team &&
+                    activeStepObj.type === type &&
+                    activeStepObj.index === idx;
+                  const sub = type === 'pick' ? players[idx] : `Ban ${idx + 1}`;
+                  return `
+                    <button type="button" class="slot-btn ${team === 'blue' ? 'is-blue' : 'is-red'} ${isActive ? 'is-active' : ''}" data-slot-team="${team}" data-slot-type="${type}" data-slot-idx="${idx}" title="Klik untuk hapus atau target slot">
+                      <span style="font-size:9px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${escapeHtml(sub)}</span>
+                      <span style="font-weight:700;">${escapeHtml(hero ? hero.name : '-')}</span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        `;
+
+        return `
+          <div class="live-layout">
+            <!-- Left Column: Draft Flow, Timer & Match Result -->
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">${d.draftLocked ? 'Draft Terkunci' : `Fase Aktif: ${escapeHtml(activeStepObj.label)}`}</h2>
+                    <p class="card-desc">Coach: ${escapeHtml(blueTeam?.coach || '-')} vs ${escapeHtml(redTeam?.coach || '-')}</p>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="badge mono tabular" style="font-size:13px;" id="live-timer-badge">${d.timerSeconds}s</span>
+                    <button type="button" class="btn btn-sm" id="draft-timer-toggle">${d.timerRunning ? 'Pause' : 'Start'}</button>
+                    <button type="button" class="btn btn-sm" id="draft-timer-reset">Reset 30s</button>
+                  </div>
+                </div>
+                <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+                  ${renderSlotsRow('blue', 'ban', d.blueBans, bluePlayers)}
+                  ${renderSlotsRow('blue', 'pick', d.bluePicks, bluePlayers)}
+                  ${renderSlotsRow('red', 'ban', d.redBans, redPlayers)}
+                  ${renderSlotsRow('red', 'pick', d.redPicks, redPlayers)}
+
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+                    <button type="button" class="btn btn-sm" id="draft-prev-step">Langkah Sebelumnya</button>
+                    <button type="button" class="btn btn-sm" id="draft-next-step">Langkah Berikutnya</button>
+                    <button type="button" class="btn btn-sm btn-danger-outline" id="draft-reset-slots">Reset Draft</button>
+                    <button type="button" class="btn btn-sm btn-primary" id="draft-lock-btn" style="margin-left:auto;">
+                      ${d.draftLocked ? 'Buka Edit Draft' : 'Simpan &amp; Kunci Draft'}
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Alur Game &amp; Skor Seri</h2>
+                    <p class="card-desc">Catat pemenang game dan lanjutkan ke game berikutnya tanpa mengetik ulang roster.</p>
+                  </div>
+                </div>
+                <div class="card-body" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" class="btn btn-blue btn-sm" id="game-win-blue">${escapeHtml(blueTeam?.tag || 'Blue')} Menang</button>
+                  <button type="button" class="btn btn-red btn-sm" id="game-win-red">${escapeHtml(redTeam?.tag || 'Red')} Menang</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="game-next-btn" style="margin-left:auto;">Lanjut Game ${match.gameNumber + 1}</button>
+                </div>
+              </section>
+            </div>
+
+            <!-- Right Column: Fast Hero Picker -->
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Hero Picker</h2>
+                  <p class="card-desc">Klik hero untuk langsung mengisi ${escapeHtml(activeStepObj.label)}.</p>
+                </div>
+                <input type="search" id="live-hero-search" class="input input-sm" style="width:190px;" placeholder="Cari hero..." value="${escapeHtml(STATE.heroSearch)}">
+              </div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="tabs-list" role="tablist">
+                  ${roles
+                    .map(
+                      (r) =>
+                        `<button type="button" role="tab" class="tab-trigger" aria-selected="${STATE.heroRoleFilter === r}" data-live-role="${r}">${r === 'All' ? 'Semua' : r}</button>`
+                    )
+                    .join('')}
+                </div>
+
+                <div class="hero-picker-grid">
+                  ${filteredHeroes
+                    .map((h) => {
+                      const used = getUsedHeroLabel(match, h.id);
+                      const st = evtStats[h.id];
+                      let prevBadge = '';
+                      if (prev) {
+                        const inBlue = prev.bluePicks.includes(h.id);
+                        const inRed = prev.redPicks.includes(h.id);
+                        if (inBlue || inRed) {
+                          const originTeamId = inBlue ? prev.blueTeamId : prev.redTeamId;
+                          const info = getPreviousHeroStatus(match, h.id, originTeamId);
+                          prevBadge = `<span class="badge ${info.badgeClass}" style="font-size:9px;padding:1px 5px;">G${prev.gameNumber}: ${info.label}</span>`;
+                        }
+                      }
+                      return `
+                        <button type="button" class="hero-card-btn" data-pick-hero="${h.id}" ${used || d.draftLocked ? 'disabled' : ''}>
+                          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                            <span style="font-weight:700;font-size:12px;">${escapeHtml(h.name)}</span>
+                            ${used ? `<span class="badge badge-amber" style="font-size:9px;padding:1px 5px;">${used}</span>` : prevBadge}
+                          </div>
+                          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);">
+                            <span>${escapeHtml(h.role)}</span>
+                            ${st ? `<span class="tabular" style="color:var(--emerald);font-weight:600;">P${st.picks}/B${st.bans}</span>` : ''}
+                          </div>
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      function renderLiveAnalysisTab(match, blueTeam, redTeam) {
+        const a = match.analysis;
+        return `
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Kontrol Draft Analysis Overlay</h2>
+                <p class="card-desc">Hitung rating lineup otomatis dari komposisi draft yang terkunci lalu tampilkan ke OBS.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="ana-auto-btn">Auto-Hitung dari Draft</button>
+            </div>
+            <div class="card-body grid-2">
+              <div style="padding:14px;border:1px solid var(--blue-border);border-radius:var(--radius-md);background:var(--blue-bg);">
+                <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:8px;">${escapeHtml(blueTeam?.name || 'Blue Side')}</div>
+                <label class="label" for="ana-blue-id">Identitas Draft</label>
+                <input id="ana-blue-id" class="input input-sm" value="${escapeHtml(a.blueIdentity)}" style="margin-bottom:8px;">
+                <label class="label" for="ana-blue-rate">Lineup Rating</label>
+                <input id="ana-blue-rate" class="input input-sm tabular" type="number" step="0.1" value="${a.blueRating}">
+              </div>
+              <div style="padding:14px;border:1px solid var(--red-border);border-radius:var(--radius-md);background:var(--red-bg);">
+                <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px;">${escapeHtml(redTeam?.name || 'Red Side')}</div>
+                <label class="label" for="ana-red-id">Identitas Draft</label>
+                <input id="ana-red-id" class="input input-sm" value="${escapeHtml(a.redIdentity)}" style="margin-bottom:8px;">
+                <label class="label" for="ana-red-rate">Lineup Rating</label>
+                <input id="ana-red-rate" class="input input-sm tabular" type="number" step="0.1" value="${a.redRating}">
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderLiveInGameTab(match, blueTeam, redTeam) {
+        const g = match.ingame;
+        const mins = String(Math.floor(g.clockSeconds / 60)).padStart(2, '0');
+        const secs = String(g.clockSeconds % 60).padStart(2, '0');
+        return `
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Kontrol In-Game HUD</h2>
+                <p class="card-desc">Update objektif pertandingan secara real-time selama game berlangsung.</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge mono tabular" style="font-size:14px;">${mins}:${secs}</span>
+                <button type="button" class="btn btn-sm" id="ig-plus-min">+1 Menit</button>
+              </div>
+            </div>
+            <div class="card-body grid-2">
+              <div style="padding:14px;border:1px solid var(--blue-border);border-radius:var(--radius-md);">
+                <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:10px;">${escapeHtml(blueTeam?.name || 'Blue')}</div>
+                <div class="grid-3">
+                  <div>
+                    <div class="label">Kills</div>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <span class="tabular" style="font-size:18px;font-weight:700;">${g.blueKills}</span>
+                      <button type="button" class="btn btn-sm" data-ig-inc="blueKills">+1</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="label">Turrets</div>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <span class="tabular" style="font-size:18px;font-weight:700;">${g.blueTurrets}</span>
+                      <button type="button" class="btn btn-sm" data-ig-inc="blueTurrets">+1</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="label">Lords</div>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <span class="tabular" style="font-size:18px;font-weight:700;">${g.blueLords}</span>
+                      <button type="button" class="btn btn-sm" data-ig-inc="blueLords">+1</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="padding:14px;border:1px solid var(--red-border);border-radius:var(--radius-md);">
+                <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:10px;">${escapeHtml(redTeam?.name || 'Red')}</div>
+                <div class="grid-3">
+                  <div>
+                    <div class="label">Kills</div>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <span class="tabular" style="font-size:18px;font-weight:700;">${g.redKills}</span>
+                      <button type="button" class="btn btn-sm" data-ig-inc="redKills">+1</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="label">Turrets</div>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <span class="tabular" style="font-size:18px;font-weight:700;">${g.redTurrets}</span>
+                      <button type="button" class="btn btn-sm" data-ig-inc="redTurrets">+1</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="label">Lords</div>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <span class="tabular" style="font-size:18px;font-weight:700;">${g.redLords}</span>
+                      <button type="button" class="btn btn-sm" data-ig-inc="redLords">+1</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function bindLiveView(evt) {
+        const emptyBtn = document.getElementById('live-empty-create');
+        if (emptyBtn) {
+          emptyBtn.addEventListener('click', () => openNewMatchModal());
+          return;
+        }
+        const match = getActiveMatch();
+        if (!match) return;
+
+        document.getElementById('live-btn-toggle-preview').addEventListener('click', () => {
+          STATE.showMiniPreview = !STATE.showMiniPreview;
+          renderView();
+        });
+
+        document.getElementById('live-btn-swap').addEventListener('click', () => {
+          const tmpId = match.blueTeamId;
+          match.blueTeamId = match.redTeamId;
+          match.redTeamId = tmpId;
+          const tmpScore = match.blueScore;
+          match.blueScore = match.redScore;
+          match.redScore = tmpScore;
+          const tmpOvr = match.bluePlayersOverride;
+          match.bluePlayersOverride = match.redPlayersOverride;
+          match.redPlayersOverride = tmpOvr;
+          showToast('Posisi Blue Side dan Red Side ditukar.', 'live');
+          renderView();
+        });
+
+        document.getElementById('live-btn-sub').addEventListener('click', () => openSubRosterModal(match));
+
+        document.querySelectorAll('[data-live-tab]').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            STATE.liveSceneTab = tab.getAttribute('data-live-tab');
+            renderView();
+          });
+        });
+
+        if (STATE.liveSceneTab === 'draft') {
+          const d = match.draft;
+          const searchInp = document.getElementById('live-hero-search');
+          searchInp.addEventListener('input', (e) => {
+            STATE.heroSearch = e.target.value;
+            renderView();
+            const el = document.getElementById('live-hero-search');
+            el.focus();
+            el.setSelectionRange(el.value.length, el.value.length);
+          });
+
+          document.querySelectorAll('[data-live-role]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              STATE.heroRoleFilter = btn.getAttribute('data-live-role');
+              renderView();
+            });
+          });
+
+          document.querySelectorAll('[data-pick-hero]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const heroId = Number(btn.getAttribute('data-pick-hero'));
+              const step = DRAFT_SEQUENCE[Math.min(d.activeStep, DRAFT_SEQUENCE.length - 1)];
+              const arrKey = `${step.team}${step.type === 'ban' ? 'Bans' : 'Picks'}`;
+              d[arrKey][step.index] = heroId;
+              d.lastHeroId = heroId;
+              d.timerSeconds = 30;
+              if (d.activeStep < DRAFT_SEQUENCE.length - 1) {
+                d.activeStep += 1;
+              }
+              const h = getHeroById(heroId);
+              showToast(`${h ? h.name : 'Hero'} masuk ke ${step.label}.`, 'live');
+              renderView();
+            });
+          });
+
+          document.querySelectorAll('[data-slot-team]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const team = btn.getAttribute('data-slot-team');
+              const type = btn.getAttribute('data-slot-type');
+              const idx = Number(btn.getAttribute('data-slot-idx'));
+              const arrKey = `${team}${type === 'ban' ? 'Bans' : 'Picks'}`;
+              if (d[arrKey][idx]) {
+                d[arrKey][idx] = null;
+                showToast('Slot dikosongkan.', 'live');
+              } else {
+                const targetIdx = DRAFT_SEQUENCE.findIndex((s) => s.team === team && s.type === type && s.index === idx);
+                if (targetIdx >= 0) {
+                  d.activeStep = targetIdx;
+                }
+              }
+              renderView();
+            });
+          });
+
+          document.getElementById('draft-prev-step').addEventListener('click', () => {
+            d.activeStep = Math.max(0, d.activeStep - 1);
+            renderView();
+          });
+
+          document.getElementById('draft-next-step').addEventListener('click', () => {
+            d.activeStep = Math.min(DRAFT_SEQUENCE.length - 1, d.activeStep + 1);
+            renderView();
+          });
+
+          document.getElementById('draft-reset-slots').addEventListener('click', () => {
+            d.activeStep = 0;
+            d.draftLocked = false;
+            d.blueBans = [null, null, null, null, null];
+            d.redBans = [null, null, null, null, null];
+            d.bluePicks = [null, null, null, null, null];
+            d.redPicks = [null, null, null, null, null];
+            d.lastHeroId = null;
+            showToast('Draft direset.', 'live');
+            renderView();
+          });
+
+          document.getElementById('draft-lock-btn').addEventListener('click', () => {
+            d.draftLocked = !d.draftLocked;
+            if (d.draftLocked) {
+              STATE.liveSceneTab = 'analysis';
+              showToast('Draft dikunci. Overlay otomatis transisi ke Draft Analysis.', 'live');
+            } else {
+              showToast('Kunci draft dibuka kembali.', 'live');
+            }
+            renderView();
+          });
+
+          document.getElementById('draft-timer-toggle').addEventListener('click', () => {
+            d.timerRunning = !d.timerRunning;
+            renderView();
+          });
+
+          document.getElementById('draft-timer-reset').addEventListener('click', () => {
+            d.timerSeconds = 30;
+            renderView();
+          });
+
+          const recordWin = (winnerSide) => {
+            if (winnerSide === 'blue') match.blueScore += 1;
+            else match.redScore += 1;
+            const stats = STATE.eventHeroHistory[evt.id] || (STATE.eventHeroHistory[evt.id] = {});
+            const recordList = (ids, didWin) => {
+              ids.filter(Boolean).forEach((hid) => {
+                if (!stats[hid]) stats[hid] = { picks: 0, bans: 0, wins: 0 };
+                stats[hid].picks += 1;
+                if (didWin) stats[hid].wins += 1;
+              });
+            };
+            recordList(d.bluePicks, winnerSide === 'blue');
+            recordList(d.redPicks, winnerSide === 'red');
+            d.blueBans.concat(d.redBans).filter(Boolean).forEach((hid) => {
+              if (!stats[hid]) stats[hid] = { picks: 0, bans: 0, wins: 0 };
+              stats[hid].bans += 1;
+            });
+            showToast(`Pemenang Game ${match.gameNumber} dicatat ke statistik event.`, 'live');
+            renderView();
+          };
+
+          document.getElementById('game-win-blue').addEventListener('click', () => recordWin('blue'));
+          document.getElementById('game-win-red').addEventListener('click', () => recordWin('red'));
+
+          document.getElementById('game-next-btn').addEventListener('click', () => {
+            const bluePicksNonEmpty = d.bluePicks.filter(Boolean);
+            const redPicksNonEmpty = d.redPicks.filter(Boolean);
+            if (bluePicksNonEmpty.length > 0 || redPicksNonEmpty.length > 0) {
+              match.previousGame = {
+                gameNumber: match.gameNumber,
+                blueTeamId: match.blueTeamId,
+                redTeamId: match.redTeamId,
+                bluePicks: bluePicksNonEmpty,
+                redPicks: redPicksNonEmpty,
+                winner: null
+              };
+            }
+            match.gameNumber += 1;
+            d.activeStep = 0;
+            d.draftLocked = false;
+            d.timerSeconds = 30;
+            d.timerRunning = false;
+            d.blueBans = [null, null, null, null, null];
+            d.redBans = [null, null, null, null, null];
+            d.bluePicks = [null, null, null, null, null];
+            d.redPicks = [null, null, null, null, null];
+            d.lastHeroId = null;
+            showToast(`Masuk ke Game ${match.gameNumber}. Riwayat pick Game ${match.gameNumber - 1} aktif.`, 'live');
+            renderView();
+          });
+        } else if (STATE.liveSceneTab === 'analysis') {
+          document.getElementById('ana-auto-btn').addEventListener('click', () => {
+            match.analysis.blueRating = Number((7.2 + Math.random() * 1.8).toFixed(1));
+            match.analysis.redRating = Number((7.2 + Math.random() * 1.8).toFixed(1));
+            showToast('Rating Draft Analysis diperbarui otomatis.', 'live');
+            renderView();
+          });
+        } else if (STATE.liveSceneTab === 'ingame') {
+          document.getElementById('ig-plus-min').addEventListener('click', () => {
+            match.ingame.clockSeconds += 60;
+            renderView();
+          });
+          document.querySelectorAll('[data-ig-inc]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const key = btn.getAttribute('data-ig-inc');
+              match.ingame[key] += 1;
+              renderView();
+            });
+          });
+        }
+      }
+
+      /* MODALS */
+      function openEventModal(existingEvent) {
+        const isEdit = Boolean(existingEvent);
+        let tempEventLogo = existingEvent ? existingEvent.eventLogo : null;
+        let tempSponsorLogo = existingEvent ? existingEvent.sponsorLogo : null;
+
+        openDialog({
+          title: isEdit ? 'Edit Event & Branding' : 'Generate Event Baru',
+          subtitle: isEdit
+            ? 'Perbarui identitas event dan logo broadcast.'
+            : 'Satu klik membuat room overlay khusus event lengkap dengan slug dan branding.',
+          bodyHtml: `
+            <div class="grid-2">
+              <div>
+                <label class="label" for="mdl-evt-name">Nama Event</label>
+                <input id="mdl-evt-name" class="input" placeholder="Contoh: MPL ID Season 16" value="${escapeHtml(existingEvent ? existingEvent.name : '')}">
+              </div>
+              <div>
+                <label class="label" for="mdl-evt-slug">Event Slug / Room Code</label>
+                <input id="mdl-evt-slug" class="input mono" placeholder="mpl-id-s16" value="${escapeHtml(existingEvent ? existingEvent.slug : '')}">
+                <p class="field-hint">Dipakai pada URL OBS Overlay.</p>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="label" for="mdl-evt-format">Format Seri Default</label>
+                <select id="mdl-evt-format" class="select">
+                  ${['BO1', 'BO3', 'BO5', 'BO7']
+                    .map((fmt) => `<option value="${fmt}" ${(existingEvent?.defaultFormat || 'BO3') === fmt ? 'selected' : ''}>${fmt}</option>`)
+                    .join('')}
+                </select>
+              </div>
+              <div>
+                <label class="label" for="mdl-evt-sponsor-name">Nama Sponsor / Partner</label>
+                <input id="mdl-evt-sponsor-name" class="input" placeholder="Official Partner" value="${escapeHtml(existingEvent ? existingEvent.sponsorName : '')}">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div style="border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;">
+                <div class="label">Upload Logo Event</div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span id="mdl-evt-logo-preview">${renderLogoBox(tempEventLogo, 'EVT', 'logo-box-lg')}</span>
+                  <input type="file" id="mdl-evt-logo-file" accept="image/png,image/jpeg,image/webp" class="input input-sm">
+                </div>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;">
+                <div class="label">Upload Logo Sponsor</div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span id="mdl-spn-logo-preview">${renderLogoBox(tempSponsorLogo, 'SPN', 'logo-box-lg')}</span>
+                  <input type="file" id="mdl-spn-logo-file" accept="image/png,image/jpeg,image/webp" class="input input-sm">
+                </div>
+              </div>
+            </div>
+            ${
+              !isEdit
+                ? `<label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+                    <input type="checkbox" id="mdl-evt-clone-teams">
+                    Salin daftar tim dari event aktif (${escapeHtml(getActiveEvent().name)})
+                  </label>`
+                : ''
+            }
+          `,
+          footHtml: `
+            <button type="button" class="btn" id="mdl-evt-cancel">Batal</button>
+            <button type="button" class="btn btn-primary" id="mdl-evt-save">${isEdit ? 'Simpan Event' : 'Generate &amp; Aktifkan Event'}</button>
+          `,
+          onMount: () => {
+            const nameInp = document.getElementById('mdl-evt-name');
+            const slugInp = document.getElementById('mdl-evt-slug');
+            let slugEditedManually = isEdit;
+            slugInp.addEventListener('input', () => {
+              slugEditedManually = true;
+            });
+            nameInp.addEventListener('input', () => {
+              if (!slugEditedManually) {
+                slugInp.value = slugify(nameInp.value);
+              }
+            });
+
+            document.getElementById('mdl-evt-logo-file').addEventListener('change', (e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                tempEventLogo = URL.createObjectURL(file);
+                document.getElementById('mdl-evt-logo-preview').innerHTML = renderLogoBox(tempEventLogo, 'EVT', 'logo-box-lg');
+              }
+            });
+
+            document.getElementById('mdl-spn-logo-file').addEventListener('change', (e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                tempSponsorLogo = URL.createObjectURL(file);
+                document.getElementById('mdl-spn-logo-preview').innerHTML = renderLogoBox(tempSponsorLogo, 'SPN', 'logo-box-lg');
+              }
+            });
+
+            document.getElementById('mdl-evt-cancel').addEventListener('click', closeDialog);
+            document.getElementById('mdl-evt-save').addEventListener('click', () => {
+              const cleanName = nameInp.value.trim();
+              if (!cleanName) {
+                showToast('Nama Event wajib diisi.', 'error');
+                return;
+              }
+              const cleanSlug = slugify(slugInp.value || cleanName);
+              const fmt = document.getElementById('mdl-evt-format').value;
+              const sponsorName = document.getElementById('mdl-evt-sponsor-name').value.trim() || 'Official Partner';
+
+              if (isEdit) {
+                existingEvent.name = cleanName;
+                existingEvent.slug = cleanSlug;
+                existingEvent.defaultFormat = fmt;
+                existingEvent.sponsorName = sponsorName;
+                existingEvent.eventLogo = tempEventLogo;
+                existingEvent.sponsorLogo = tempSponsorLogo;
+                showToast(`Event "${cleanName}" diperbarui.`, 'live');
+              } else {
+                const prevEventId = STATE.activeEventId;
+                const newId = 'evt-' + (STATE.events.length + 1) + '-' + Date.now().toString().slice(-3);
+                STATE.events.unshift({
+                  id: newId,
+                  name: cleanName,
+                  slug: cleanSlug,
+                  defaultFormat: fmt,
+                  eventLogo: tempEventLogo,
+                  sponsorLogo: tempSponsorLogo,
+                  sponsorName,
+                  status: 'Aktif'
+                });
+                STATE.eventHeroHistory[newId] = {};
+                if (document.getElementById('mdl-evt-clone-teams')?.checked) {
+                  getEventTeams(prevEventId).forEach((t, idx) => {
+                    STATE.teams.push({
+                      id: `team-clone-${Date.now()}-${idx}`,
+                      eventId: newId,
+                      name: t.name,
+                      tag: t.tag,
+                      coach: t.coach,
+                      logo: t.logo,
+                      players: [...t.players]
+                    });
+                  });
+                }
+                STATE.activeEventId = newId;
+                STATE.activeMatchId = null;
+                showToast(`Event "${cleanName}" dibuat dengan room /${cleanSlug}.`, 'live');
+              }
+              closeDialog();
+              renderView();
+            });
+          }
+        });
+      }
+
+      function openTeamModal(existingTeam) {
+        const isEdit = Boolean(existingTeam);
+        let tempLogo = existingTeam ? existingTeam.logo : null;
+        const players = existingTeam ? existingTeam.players : ['', '', '', '', ''];
+
+        openDialog({
+          title: isEdit ? `Edit Tim: ${existingTeam.name}` : 'Tambah Tim & Daftar Pemain',
+          subtitle: 'Data pemain diurutkan berdasarkan role lane agar langsung sinkron dengan Match dan Overlay.',
+          bodyHtml: `
+            <div class="grid-3">
+              <div style="grid-column:span 2;">
+                <label class="label" for="mdl-team-name">Nama Tim</label>
+                <input id="mdl-team-name" class="input" placeholder="Contoh: ONIC Esports" value="${escapeHtml(existingTeam?.name || '')}">
+              </div>
+              <div>
+                <label class="label" for="mdl-team-tag">Tag Tim</label>
+                <input id="mdl-team-tag" class="input mono" maxlength="5" placeholder="ONC" value="${escapeHtml(existingTeam?.tag || '')}">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="label" for="mdl-team-coach">Nama Coach</label>
+                <input id="mdl-team-coach" class="input" placeholder="Coach Adi" value="${escapeHtml(existingTeam?.coach || '')}">
+              </div>
+              <div>
+                <div class="label">Upload Logo Tim</div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span id="mdl-team-logo-preview">${renderLogoBox(tempLogo, existingTeam?.tag || 'TM')}</span>
+                  <input type="file" id="mdl-team-logo-file" accept="image/png,image/jpeg,image/webp" class="input input-sm">
+                </div>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:12px;">
+              <div class="label" style="margin-bottom:8px;">Daftar 5 Pemain Utama</div>
+              <div class="grid-2">
+                ${LANES.map(
+                  (lane, idx) => `
+                  <div>
+                    <label class="label" for="mdl-team-p-${idx}">${escapeHtml(lane.label)}</label>
+                    <input id="mdl-team-p-${idx}" class="input input-sm" placeholder="Nama ${escapeHtml(lane.label)}" value="${escapeHtml(players[idx] || '')}">
+                  </div>
+                `
+                ).join('')}
+              </div>
+            </div>
+          `,
+          footHtml: `
+            <button type="button" class="btn" id="mdl-team-cancel">Batal</button>
+            <button type="button" class="btn btn-primary" id="mdl-team-save">${isEdit ? 'Simpan Perubahan' : 'Simpan Tim'}</button>
+          `,
+          onMount: () => {
+            document.getElementById('mdl-team-logo-file').addEventListener('change', (e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                tempLogo = URL.createObjectURL(file);
+                const tag = document.getElementById('mdl-team-tag').value || 'TM';
+                document.getElementById('mdl-team-logo-preview').innerHTML = renderLogoBox(tempLogo, tag);
+              }
+            });
+            document.getElementById('mdl-team-cancel').addEventListener('click', closeDialog);
+            document.getElementById('mdl-team-save').addEventListener('click', () => {
+              const name = document.getElementById('mdl-team-name').value.trim();
+              const tag = (document.getElementById('mdl-team-tag').value.trim() || name.slice(0, 3)).toUpperCase();
+              const coach = document.getElementById('mdl-team-coach').value.trim() || '[COACH]';
+              if (!name) {
+                showToast('Nama Tim wajib diisi.', 'error');
+                return;
+              }
+              const nextPlayers = LANES.map((_, idx) => document.getElementById(`mdl-team-p-${idx}`).value.trim() || `Player ${idx + 1}`);
+              if (isEdit) {
+                existingTeam.name = name;
+                existingTeam.tag = tag;
+                existingTeam.coach = coach;
+                existingTeam.logo = tempLogo;
+                existingTeam.players = nextPlayers;
+                showToast(`Data tim "${name}" diperbarui.`, 'live');
+              } else {
+                STATE.teams.push({
+                  id: 'team-' + Date.now().toString().slice(-5),
+                  eventId: STATE.activeEventId,
+                  name,
+                  tag,
+                  coach,
+                  logo: tempLogo,
+                  players: nextPlayers
+                });
+                showToast(`Tim "${name}" (${tag}) berhasil didaftarkan.`, 'live');
+              }
+              closeDialog();
+              renderView();
+            });
+          }
+        });
+      }
+
+      function openNewMatchModal() {
+        const evt = getActiveEvent();
+        const teams = getEventTeams(evt.id);
+        if (teams.length < 2) {
+          showToast('Tambahkan minimal 2 tim pada menu Tim & Roster sebelum membuat match.', 'error');
+          openTeamModal(null);
+          return;
+        }
+
+        openDialog({
+          title: 'Buat Match Baru (Otomatis Tarik Roster)',
+          subtitle: 'Pilih Tim Blue dan Tim Red yang sudah terdaftar. Roster dan logo langsung dimuat.',
+          large: true,
+          bodyHtml: `
+            <div class="grid-2">
+              <div>
+                <label class="label" for="mdl-m-label">Babak / Label Match</label>
+                <input id="mdl-m-label" class="input" value="Playoff Match #${getEventMatches(evt.id).length + 1}">
+              </div>
+              <div>
+                <label class="label" for="mdl-m-fmt">Format Seri</label>
+                <select id="mdl-m-fmt" class="select">
+                  ${['BO1', 'BO3', 'BO5', 'BO7']
+                    .map((fmt) => `<option value="${fmt}" ${evt.defaultFormat === fmt ? 'selected' : ''}>${fmt}</option>`)
+                    .join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="label" for="mdl-m-blue" style="color:var(--blue);">Pilih Tim Blue Side</label>
+                <select id="mdl-m-blue" class="select">
+                  ${teams.map((t, idx) => `<option value="${escapeHtml(t.id)}" ${idx === 0 ? 'selected' : ''}>${escapeHtml(t.name)} [${escapeHtml(t.tag)}]</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="label" for="mdl-m-red" style="color:var(--red);">Pilih Tim Red Side</label>
+                <select id="mdl-m-red" class="select">
+                  ${teams.map((t, idx) => `<option value="${escapeHtml(t.id)}" ${idx === 1 ? 'selected' : ''}>${escapeHtml(t.name)} [${escapeHtml(t.tag)}]</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <div class="label">Preview Roster Otomatis (Siap Siaran)</div>
+              <div id="mdl-m-preview" class="roster-preview-box"></div>
+              <p id="mdl-m-error" class="field-error hidden"></p>
+            </div>
+          `,
+          footHtml: `
+            <button type="button" class="btn" id="mdl-m-cancel">Batal</button>
+            <button type="button" class="btn btn-primary" id="mdl-m-save">Buat Match &amp; Buka Live Console</button>
+          `,
+          onMount: () => {
+            const blueSel = document.getElementById('mdl-m-blue');
+            const redSel = document.getElementById('mdl-m-red');
+            const previewBox = document.getElementById('mdl-m-preview');
+            const errBox = document.getElementById('mdl-m-error');
+
+            const refreshPreview = () => {
+              const bt = getTeamById(blueSel.value);
+              const rt = getTeamById(redSel.value);
+              if (blueSel.value === redSel.value) {
+                errBox.textContent = 'Tim Blue dan Tim Red tidak boleh sama.';
+                errBox.classList.remove('hidden');
+              } else {
+                errBox.classList.add('hidden');
+              }
+
+              const renderSide = (team, side) => {
+                if (!team) return '';
+                return `
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    <div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);padding-bottom:6px;">
+                      ${renderLogoBox(team.logo, team.tag)}
+                      <div>
+                        <div style="font-weight:700;font-size:13px;color:${side === 'blue' ? 'var(--blue)' : 'var(--red)'};">${escapeHtml(team.name)}</div>
+                        <div style="font-size:11px;color:var(--text-muted);">Coach: ${escapeHtml(team.coach)}</div>
+                      </div>
+                    </div>
+                    ${LANES.map(
+                      (lane, idx) => `
+                      <div class="lane-row">
+                        <span class="lane-tag">${escapeHtml(lane.label)}</span>
+                        <span style="font-weight:600;">${escapeHtml(team.players[idx] || '-')}</span>
+                      </div>
+                    `
+                    ).join('')}
+                  </div>
+                `;
+              };
+              previewBox.innerHTML = renderSide(bt, 'blue') + renderSide(rt, 'red');
+            };
+
+            blueSel.addEventListener('change', refreshPreview);
+            redSel.addEventListener('change', refreshPreview);
+            refreshPreview();
+
+            document.getElementById('mdl-m-cancel').addEventListener('click', closeDialog);
+            document.getElementById('mdl-m-save').addEventListener('click', () => {
+              if (blueSel.value === redSel.value) {
+                showToast('Pilih dua tim yang berbeda.', 'error');
+                return;
+              }
+              STATE.matches.forEach((m) => {
+                if (m.eventId === evt.id && m.status === 'Live') {
+                  m.status = 'Terjadwal';
+                }
+              });
+              const newId = 'mat-' + Date.now().toString().slice(-5);
+              STATE.matches.unshift({
+                id: newId,
+                eventId: evt.id,
+                label: document.getElementById('mdl-m-label').value.trim() || 'Match Baru',
+                blueTeamId: blueSel.value,
+                redTeamId: redSel.value,
+                format: document.getElementById('mdl-m-fmt').value,
+                gameNumber: 1,
+                blueScore: 0,
+                redScore: 0,
+                status: 'Live',
+                bluePlayersOverride: null,
+                redPlayersOverride: null,
+                previousGame: null,
+                draft: {
+                  activeStep: 0,
+                  draftLocked: false,
+                  timerSeconds: 30,
+                  timerRunning: false,
+                  blueBans: [null, null, null, null, null],
+                  redBans: [null, null, null, null, null],
+                  bluePicks: [null, null, null, null, null],
+                  redPicks: [null, null, null, null, null],
+                  lastHeroId: null
+                },
+                ingame: {
+                  clockSeconds: 0,
+                  blueKills: 0,
+                  redKills: 0,
+                  blueGold: 0,
+                  redGold: 0,
+                  blueTurrets: 0,
+                  redTurrets: 0,
+                  blueTurtles: 0,
+                  redTurtles: 0,
+                  blueLords: 0,
+                  redLords: 0
+                },
+                analysis: {
+                  blueRating: 7.5,
+                  redRating: 7.5,
+                  blueIdentity: 'BALANCED DRAFT',
+                  redIdentity: 'BALANCED DRAFT'
+                }
+              });
+              STATE.activeMatchId = newId;
+              closeDialog();
+              showToast('Match baru dibuat dan roster otomatis terpasang.', 'live');
+              navigate('live');
+            });
+          }
+        });
+      }
+
+      function openSubRosterModal(match) {
+        const blueTeam = getTeamById(match.blueTeamId);
+        const redTeam = getTeamById(match.redTeamId);
+        const bp = getMatchPlayers(match, 'blue');
+        const rp = getMatchPlayers(match, 'red');
+
+        openDialog({
+          title: 'Ganti Pemain Cadangan (Sub Match Ini)',
+          subtitle: 'Mengubah roster khusus match ini tanpa mengubah lineup utama tim di database.',
+          bodyHtml: `
+            <div class="grid-2">
+              <div>
+                <div class="label" style="color:var(--blue);margin-bottom:8px;">${escapeHtml(blueTeam?.name || 'Blue Side')}</div>
+                ${LANES.map(
+                  (l, idx) => `
+                  <div style="margin-bottom:8px;">
+                    <label class="label" for="sub-b-${idx}">${escapeHtml(l.label)}</label>
+                    <input id="sub-b-${idx}" class="input input-sm" value="${escapeHtml(bp[idx])}">
+                  </div>
+                `
+                ).join('')}
+              </div>
+              <div>
+                <div class="label" style="color:var(--red);margin-bottom:8px;">${escapeHtml(redTeam?.name || 'Red Side')}</div>
+                ${LANES.map(
+                  (l, idx) => `
+                  <div style="margin-bottom:8px;">
+                    <label class="label" for="sub-r-${idx}">${escapeHtml(l.label)}</label>
+                    <input id="sub-r-${idx}" class="input input-sm" value="${escapeHtml(rp[idx])}">
+                  </div>
+                `
+                ).join('')}
+              </div>
+            </div>
+          `,
+          footHtml: `
+            <button type="button" class="btn" id="sub-cancel">Batal</button>
+            <button type="button" class="btn btn-primary" id="sub-save">Terapkan di Match Ini</button>
+          `,
+          onMount: () => {
+            document.getElementById('sub-cancel').addEventListener('click', closeDialog);
+            document.getElementById('sub-save').addEventListener('click', () => {
+              match.bluePlayersOverride = LANES.map((_, idx) => document.getElementById(`sub-b-${idx}`).value.trim() || bp[idx]);
+              match.redPlayersOverride = LANES.map((_, idx) => document.getElementById(`sub-r-${idx}`).value.trim() || rp[idx]);
+              closeDialog();
+              showToast('Roster pengganti diterapkan untuk match aktif.', 'live');
+              renderView();
+            });
+          }
+        });
+      }
+
+      function openObsUrlModal() {
+        const evt = getActiveEvent();
+        const origin = window.location.origin || 'http://localhost:8000';
+        const urls = [
+          { name: 'Master Auto-Scene', url: `${origin}/overlay/${evt.slug}` },
+          { name: 'Draft Pick Overlay', url: `${origin}/overlay/draft/${evt.slug}` },
+          { name: 'Draft Analysis Overlay', url: `${origin}/overlay/analysis/${evt.slug}` },
+          { name: 'In-Game HUD Overlay', url: `${origin}/overlay/ingame/${evt.slug}` }
+        ];
+        openDialog({
+          title: `URL OBS Browser Source - ${evt.name}`,
+          subtitle: 'Resolusi yang disarankan di OBS Studio: 1920 x 1080.',
+          bodyHtml: urls
+            .map(
+              (u) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg);">
+                <div style="min-width:0;">
+                  <div style="font-size:12px;font-weight:600;">${escapeHtml(u.name)}</div>
+                  <div class="mono" style="font-size:11px;color:var(--text-muted);word-break:break-all;">${escapeHtml(u.url)}</div>
+                </div>
+                <button type="button" class="btn btn-sm" data-modal-copy="${escapeHtml(u.url)}" data-modal-label="${escapeHtml(u.name)}">Salin</button>
+              </div>
+            `
+            )
+            .join(''),
+          footHtml: `<button type="button" class="btn btn-primary" id="obs-modal-done">Selesai</button>`,
+          onMount: () => {
+            document.getElementById('obs-modal-done').addEventListener('click', closeDialog);
+            document.querySelectorAll('[data-modal-copy]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                copyText(btn.getAttribute('data-modal-copy'), btn.getAttribute('data-modal-label'));
+              });
+            });
+          }
+        });
+      }
+
+      function navigate(viewName) {
+        STATE.currentView = viewName;
+        closeMobileSidebar();
+        renderView();
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById('sidebar').classList.remove('is-open');
+        document.getElementById('sidebar-backdrop').classList.remove('is-open');
+      }
+
+      function startTimerLoop() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          const match = getActiveMatch();
+          if (STATE.isAuthenticated && STATE.currentView === 'live' && STATE.liveSceneTab === 'draft' && match && match.draft.timerRunning && match.draft.timerSeconds > 0) {
+            match.draft.timerSeconds -= 1;
+            const badge = document.getElementById('live-timer-badge');
+            if (badge) badge.textContent = `${match.draft.timerSeconds}s`;
+            if (match.draft.timerSeconds === 0) {
+              match.draft.timerRunning = false;
+              renderView();
+            }
+          }
+        }, 1000);
+      }
+
+      /* Wire Global Controls */
+      document.getElementById('btn-theme-login').addEventListener('click', toggleTheme);
+      document.getElementById('btn-theme-app').addEventListener('click', toggleTheme);
+      document.getElementById('dialog-close').addEventListener('click', closeDialog);
+      document.getElementById('dialog-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'dialog-backdrop') closeDialog();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDialog();
+          closeMobileSidebar();
+        }
+      });
+
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        const pass = document.getElementById('login-password').value.trim();
+        const err = document.getElementById('login-error');
+        if (!email || !pass) {
+          err.textContent = 'Email dan password wajib diisi.';
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+        STATE.userEmail = email;
+        STATE.isAuthenticated = true;
+        document.getElementById('view-login').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        renderView();
+        startTimerLoop();
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        STATE.isAuthenticated = false;
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('view-login').classList.remove('hidden');
+        closeMobileSidebar();
+      });
+
+      document.getElementById('sidebar-event-select').addEventListener('change', (e) => {
+        STATE.activeEventId = e.target.value;
+        const matches = getEventMatches(STATE.activeEventId);
+        STATE.activeMatchId = matches[0] ? matches[0].id : null;
+        showToast(`Event aktif: ${getActiveEvent().name}`, 'live');
+        renderView();
+      });
+
+      document.getElementById('btn-open-new-event-sidebar').addEventListener('click', () => openEventModal(null));
+      document.getElementById('btn-open-obs-modal').addEventListener('click', openObsUrlModal);
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.add('is-open');
+        document.getElementById('sidebar-backdrop').classList.add('is-open');
+      });
+      document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+      document.querySelectorAll('.nav-item[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => navigate(btn.getAttribute('data-nav')));
+      });
+    })();
+  </script>
+</body>
+</html>
