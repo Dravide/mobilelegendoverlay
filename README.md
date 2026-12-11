@@ -1,58 +1,177 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Mobile Legends Broadcast Overlay
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web **Mobile Legends: Bang Bang (MLBB) Broadcast Overlay & Operator Control Panel** berbasis **Laravel 13**, **Inertia.js (React 19)**, **Tailwind CSS v4**, dan **Three.js**. Dirancang untuk kebutuhan live streaming / turnamen esports menggunakan **OBS Studio Browser Source** dengan kontrol real-time dari panel operator.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Master Overlay Otomatis (`/overlay`)**: Satu URL Browser Source yang otomatis berpindah scene (`Draft` → `Analysis` → `In-Game` → `Victory`) sesuai kontrol dari Operator Panel.
+- **Scene Overlay Terpisah**: Mendukung URL terpisah untuk masing-masing fase (`draft`, `analysis`, `ingame`, `victory`).
+- **Studio & Match Management**: Kelola Event/Turnamen, Tim, Logo, dan Match aktif langsung dari dashboard.
+- **Live Draft Pick & Ban**: Kontrol urutan ban/pick tim Blue & Red, status aksi draft, serta integrasi artwork & voice line hero.
+- **Post-Draft Analysis & In-Game HUD**: Pengaturan rating lineup, battle spell, lane, metrik analisis tim, serta HUD in-game & layar Victory.
+- **Sinkronisasi Data Hero MLBB**: Perintah Artisan untuk mengunduh data hero, artwork `500x500`, meta stats, dan voice line pick/ban hero.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Persyaratan Sistem
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **PHP** >= 8.3
+- **Composer**
+- **Node.js** & **NPM**
+- **SQLite** (default) atau database lain yang didukung Laravel
+- **OBS Studio** (untuk menampilkan overlay saat live streaming)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Tutorial Instalasi
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone & Install Dependensi
 
 ```bash
-composer require laravel/boost --dev
+git clone <url-repository-anda>
+cd mobilelegendoverlay
 
-php artisan boost:install
+composer install
+npm install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Konfigurasi Environment & Database
 
-## Contributing
+Salin file `.env.example` menjadi `.env`, buat key aplikasi, lalu jalankan migrasi dan seeder:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Code of Conduct
+Pastikan file database SQLite tersedia (jika memakai konfigurasi default `.env.example`):
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+# Linux / macOS
+touch database/database.sqlite
 
-## Security Vulnerabilities
+# Windows PowerShell
+New-Item -ItemType File -Path database/database.sqlite -Force
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Jalankan migrasi dan seeder akun operator default:
 
-## License
+```bash
+php artisan migrate --seed
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+> **Catatan:** Aturan cepat setup juga tersedia lewat script composer: `composer run setup`.
+
+### 3. Sinkronisasi Data Hero MLBB
+
+Pilih salah satu cara berikut untuk mengisi database hero:
+
+- **Sinkronisasi penuh dari API (disarankan, butuh koneksi internet):**
+  ```bash
+  php artisan mlbb:sync-heroes --artworks --stats
+  ```
+- **Unduh voice line pick/ban hero (opsional, butuh koneksi internet):**
+  ```bash
+  php artisan mlbb:sync-voices
+  ```
+  Opsi tambahan yang tersedia: `--hero=<slug>`, `--limit=<jumlah>`, `--force`.
+- **Tanpa koneksi internet (starter hero / cache lokal `mlbb/heroes.json`):**
+  ```bash
+  php artisan db:seed --class=HeroSeeder
+  ```
+
+### 4. Menjalankan Aplikasi
+
+- **Mode Development:**
+  ```bash
+  composer run dev
+  ```
+  *(Atau jalankan `php artisan serve` dan `npm run dev` di dua terminal terpisah.)*
+
+- **Mode Production / Siap Pakai:**
+  ```bash
+  npm run build
+  php artisan serve
+  ```
+
+Secara default aplikasi berjalan di `http://localhost:8000`.
+
+---
+
+## Tutorial Penggunaan
+
+### 1. Login ke Operator Panel
+
+1. Buka browser dan akses `http://localhost:8000` (akan diarahkan ke `/login`).
+2. Masuk menggunakan akun default hasil seeder (`DatabaseSeeder`):
+   - **Email:** `operator@studio.local`
+   - **Password:** `studio1234`
+
+> Segera ubah kredensial akun atau buat user baru jika aplikasi digunakan di jaringan publik.
+
+### 2. Mengatur Studio (Event, Tim, dan Match)
+
+Di dalam **Operator Panel** (`/` atau `/panel/{match}`):
+1. **Buat Event/Turnamen**: Tambahkan nama event dan aktifkan event tersebut.
+2. **Tambahkan Tim**: Masukkan nama tim dan unggah logo masing-masing tim.
+3. **Buat & Aktifkan Match**: Buat match baru dengan memilih Tim Blue dan Tim Red, lalu klik **Activate** agar match tersebut menjadi match aktif pada URL overlay utama.
+
+### 3. Mengontrol Siaran Secara Live
+
+Dari panel operator yang sama, Anda dapat mengontrol seluruh fase pertandingan secara real-time:
+- **Scene Switcher**: Pindahkan scene overlay aktif antara `Draft`, `Analysis`, `In-Game`, dan `Victory`.
+- **Draft Control**: Pilih slot ban/pick dan tetapkan hero sesuai giliran draft, atau sesuaikan skor/informasi match.
+- **Analysis**: Isi parameter analisis seperti *Counter Index*, *Lineup Rating*, *Draft Identity*, *Battle Spells*, *Lanes*, dan metrik grafik (*Early/Mid*, *Late Game*, *Damage*, *Survivability*, *Control*, *Push*).
+- **In-Game & Victory**: Perbarui statistik in-game serta tampilkan layar kemenangan saat match berakhir.
+- **Asset & Sync Hero**: Perbarui data hero, artwork, atau voice langsung dari menu panel jika diperlukan.
+
+---
+
+## Tutorial Setup di OBS Studio
+
+### 1. Menambahkan Browser Source (Master Overlay — Direkomendasikan)
+
+1. Buka **OBS Studio**, pada panel **Sources** klik `+` → pilih **Browser**.
+2. Beri nama source (misalnya `MLBB Master Overlay`).
+3. Masukkan **URL**:
+   - Untuk mengikuti match yang sedang aktif:
+     ```text
+     http://localhost:8000/overlay
+     ```
+   - Untuk mengunci ke match/room tertentu:
+     ```text
+     http://localhost:8000/overlay/{slug-match}
+     ```
+4. Atur konfigurasi Browser Source:
+   - **Width:** `1920`
+   - **Height:** `1080`
+   - **FPS:** `60`
+   - Centang **Control audio via OBS** jika ingin mengatur volume SFX dan hero voice langsung dari Audio Mixer OBS.
+
+### 2. Daftar URL Overlay Scene Terpisah (Opsional)
+
+Jika Anda ingin membagi scene OBS secara manual per fase pertandingan, gunakan URL berikut:
+
+| Scene | URL Match Aktif | URL Match Spesifik |
+| :--- | :--- | :--- |
+| **Master (Otomatis)** | `/overlay` | `/overlay/{match}` |
+| **Draft Pick & Ban** | `/overlay/draft` | `/overlay/draft/{match}` |
+| **Post-Draft Analysis** | `/overlay/analysis` | `/overlay/analysis/{match}` |
+| **In-Game HUD** | `/overlay/ingame` | `/overlay/ingame/{match}` |
+| **Victory Screen** | `/overlay/victory` | `/overlay/victory/{match}` |
+
+### 3. Parameter URL Tambahan
+
+Anda dapat menambahkan query parameter pada URL **Master Overlay** sesuai kebutuhan produksi:
+- `?preview=transparent` — Mode transparan (default untuk OBS Browser Source).
+- `?preview=chroma` — Latar belakang chroma key.
+- `?preview=arena` / `?preview=studio` — Latar belakang arena/studio untuk preview di browser biasa.
+- `?mute=1` — Membisukan seluruh audio SFX dan voice line pada browser source tersebut (contoh: `http://localhost:8000/overlay?mute=1`).
+
+---
+
+## Lisensi
+
+Aplikasi ini menggunakan lisensi [MIT](https://opensource.org/licenses/MIT).
