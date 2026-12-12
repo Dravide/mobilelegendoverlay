@@ -127,250 +127,259 @@ export default function VictoryOverlayCanvas({
             </div>
 
             {/* Top Header Bar */}
-            <div className="anim-analysis-slide-down relative z-10 flex items-center justify-between gap-4 rounded border border-[#2DD4BF]/40 bg-[#061826]/88 px-[1.4cqw] py-[0.65cqw] shadow-lg">
-                <div className="flex items-center gap-[0.7cqw]">
+            <div className="anim-analysis-slide-down relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-4 rounded border border-[#2DD4BF]/40 bg-[#061826]/88 px-[1.4cqw] py-[0.65cqw] shadow-lg">
+                <div className="flex items-center gap-[0.6cqw]">
+                    <span className="text-[clamp(10px,0.85cqw,16px)] font-extrabold uppercase tracking-wider text-[#CBD5E1]">
+                        {postMatch
+                            ? `${seriesFormat} • GAME ${selectedGameNumber} POST-MATCH`
+                            : `${seriesFormat} • GAME ${victoryGameNumber} RESULT`}
+                    </span>
+                </div>
+
+                <div className="flex flex-col items-center gap-[0.35cqw]">
                     <LogoImage
                         src={logos.event}
                         alt={match.tournament_name}
-                        className="h-[2.2cqw] w-[2.2cqw] min-h-[24px] min-w-[24px] object-contain"
+                        className="anim-event-logo h-[5.2cqw] w-auto max-w-[18cqw] min-h-[44px]"
+                        imgClassName="h-full w-auto max-w-full object-contain"
                         placeholder="[EVENT]"
                         placeholderClassName="rounded border border-dashed border-[#64748B] px-1.5 py-0.5 text-[clamp(9px,0.75cqw,13px)] font-bold text-[#CBD5E1]"
                     />
-                    <div>
-                        <div className="text-[clamp(11px,1cqw,19px)] font-extrabold uppercase tracking-wider text-[#5EEAD4]">
-                            {match.tournament_name}
-                        </div>
-                        <div className="text-[clamp(10px,0.82cqw,15px)] font-semibold text-[#CBD5E1]">
-                            {postMatch
-                                ? `${seriesFormat} - GAME ${selectedGameNumber} POST-MATCH STATS`
-                                : `${seriesFormat} - GAME ${victoryGameNumber} RESULT`}
-                        </div>
+                    <div className="flex items-center gap-[0.8cqw] rounded border border-[#2DD4BF]/35 bg-[#0A2236] px-[1cqw] py-[0.35cqw]">
+                        <span className="max-w-[14cqw] truncate text-[clamp(11px,0.95cqw,18px)] font-bold text-[#93C5FD]">
+                            {blueTeamName}
+                        </span>
+                        <span className="tabular rounded bg-[#061826] px-2 py-0.5 text-[clamp(13px,1.25cqw,24px)] font-extrabold text-[#F8FAFC]">
+                            {blueScore} - {redScore}
+                        </span>
+                        <span className="max-w-[14cqw] truncate text-[clamp(11px,0.95cqw,18px)] font-bold text-[#FCA5A5]">
+                            {redTeamName}
+                        </span>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-[0.8cqw] rounded border border-[#2DD4BF]/35 bg-[#0A2236] px-[1cqw] py-[0.35cqw]">
-                    <span className="max-w-[14cqw] truncate text-[clamp(11px,0.95cqw,18px)] font-bold text-[#93C5FD]">
-                        {blueTeamName}
-                    </span>
-                    <span className="tabular rounded bg-[#061826] px-2 py-0.5 text-[clamp(13px,1.25cqw,24px)] font-extrabold text-[#F8FAFC]">
-                        {blueScore} - {redScore}
-                    </span>
-                    <span className="max-w-[14cqw] truncate text-[clamp(11px,0.95cqw,18px)] font-bold text-[#FCA5A5]">
-                        {redTeamName}
-                    </span>
+                <div className="flex justify-end">
+                    <LogoImage
+                        src={logos.sponsor}
+                        alt="Official Partner"
+                        className="h-[2.2cqw] max-w-[130px] min-h-[22px] object-contain"
+                        placeholder="[SPONSOR]"
+                        placeholderClassName="rounded border border-dashed border-[#64748B] px-2 py-0.5 text-[clamp(10px,0.8cqw,14px)] font-bold text-[#CBD5E1]"
+                    />
                 </div>
-
-                <LogoImage
-                    src={logos.sponsor}
-                    alt="Official Partner"
-                    className="h-[2.2cqw] max-w-[130px] min-h-[22px] object-contain"
-                    placeholder="[SPONSOR]"
-                    placeholderClassName="rounded border border-dashed border-[#64748B] px-2 py-0.5 text-[clamp(10px,0.8cqw,14px)] font-bold text-[#CBD5E1]"
-                />
             </div>
 
             {postMatch ? (
                 <div
                     key={`post-match-game-${selectedGameNumber}`}
-                    className="relative z-10 my-auto flex flex-col gap-[1.1cqw]"
+                    className="relative z-10 my-auto flex flex-col gap-[1cqw]"
                 >
-                    {/* Match Summary Banner */}
-                    <div className="anim-analysis-slide-down relative flex items-center justify-between gap-4 overflow-hidden rounded-lg border border-[#2DD4BF]/45 bg-[#061826]/92 px-[1.6cqw] py-[0.8cqw] shadow-xl">
-                        <div
-                            aria-hidden="true"
-                            className="anim-pick-ambient-sheen pointer-events-none absolute inset-y-0 left-0 z-0 w-[45%]"
-                            style={{
-                                background:
-                                    'linear-gradient(90deg, transparent 0%, rgba(94, 234, 212, 0.14) 50%, transparent 100%)',
-                            }}
-                        />
-                        <div className="relative z-10 flex items-center gap-[0.8cqw]">
-                            <span
-                                className={`rounded px-2 py-0.5 text-[clamp(10px,0.8cqw,14px)] font-extrabold uppercase tracking-wider ${
-                                    postMatch.winner_side === 'blue'
-                                        ? 'bg-[#2563EB]/30 text-[#93C5FD] ring-1 ring-[#60A5FA]/50'
-                                        : 'bg-[#0A2236] text-[#94A3B8]'
-                                }`}
-                            >
-                                {postMatch.winner_side === 'blue' ? 'WINNER' : 'BLUE'}
-                            </span>
-                            <span className="text-[clamp(14px,1.4cqw,26px)] font-extrabold uppercase text-[#93C5FD]">
+                    {/* Dota 2 Style Top Kills / Duration / Victory Header */}
+                    <div className="anim-analysis-slide-down relative grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-[0.5cqw]">
+                        <div className="flex items-center justify-end gap-[0.9cqw]">
+                            <span className="truncate text-[clamp(13px,1.35cqw,26px)] font-extrabold uppercase tracking-wide text-[#93C5FD]">
                                 {selectedSeriesGame?.blue_team_name || blueTeamName}
                             </span>
+                            <span className="tabular text-[clamp(26px,3.2cqw,60px)] font-light leading-none text-[#4ADE80] drop-shadow-[0_0_16px_rgba(74,222,128,0.45)]">
+                                {postMatch.blue_kills ?? 0}
+                            </span>
                         </div>
 
-                        <div className="relative z-10 flex flex-col items-center text-center">
+                        <div className="flex flex-col items-center text-center">
+                            <span className="text-[clamp(9px,0.75cqw,14px)] font-extrabold uppercase tracking-[0.2em] text-[#CBD5E1]">
+                                GAME {selectedGameNumber} • {seriesFormat}
+                            </span>
+                            <span className="text-[clamp(8px,0.65cqw,12px)] font-bold uppercase tracking-[0.18em] text-[#94A3B8]">
+                                DURATION
+                            </span>
+                            <span className="tabular text-[clamp(14px,1.5cqw,28px)] font-bold leading-tight text-[#F8FAFC]">
+                                {String(Math.floor(Number(postMatch.game_time || 0) / 60)).padStart(2, '0')}:
+                                {String(Number(postMatch.game_time || 0) % 60).padStart(2, '0')}
+                            </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-[0.9cqw]">
                             <div className="flex items-center gap-[0.9cqw]">
-                                <span className="tabular text-[clamp(22px,2.4cqw,46px)] font-black text-[#60A5FA]">
-                                    {postMatch.blue_kills ?? 0}
-                                </span>
-                                <span className="rounded border border-[#2DD4BF]/40 bg-[#0A2236] px-2.5 py-0.5 text-[clamp(11px,0.95cqw,18px)] font-bold uppercase tracking-widest text-[#5EEAD4]">
-                                    {String(Math.floor(Number(postMatch.game_time || 0) / 60)).padStart(2, '0')}:
-                                    {String(Number(postMatch.game_time || 0) % 60).padStart(2, '0')}
-                                </span>
-                                <span className="tabular text-[clamp(22px,2.4cqw,46px)] font-black text-[#F87171]">
+                                <span className="tabular text-[clamp(26px,3.2cqw,60px)] font-light leading-none text-[#F87171] drop-shadow-[0_0_16px_rgba(248,113,113,0.45)]">
                                     {postMatch.red_kills ?? 0}
                                 </span>
+                                <span className="truncate text-[clamp(13px,1.35cqw,26px)] font-extrabold uppercase tracking-wide text-[#FCA5A5]">
+                                    {selectedSeriesGame?.red_team_name || redTeamName}
+                                </span>
                             </div>
-                            <span className="text-[clamp(9px,0.75cqw,13px)] font-bold uppercase tracking-widest text-[#CBD5E1]">
-                                GAME {selectedGameNumber} • TOTAL KILLS &amp; DURATION
-                            </span>
-                        </div>
 
-                        <div className="relative z-10 flex items-center gap-[0.8cqw]">
-                            <span className="text-[clamp(14px,1.4cqw,26px)] font-extrabold uppercase text-[#FCA5A5]">
-                                {selectedSeriesGame?.red_team_name || redTeamName}
-                            </span>
-                            <span
-                                className={`rounded px-2 py-0.5 text-[clamp(10px,0.8cqw,14px)] font-extrabold uppercase tracking-wider ${
+                            <div
+                                className={`hidden rounded px-3 py-1 text-[clamp(12px,1.35cqw,24px)] font-light tracking-wider sm:block ${
                                     postMatch.winner_side === 'red'
-                                        ? 'bg-[#DC2626]/30 text-[#FCA5A5] ring-1 ring-[#FB7185]/50'
-                                        : 'bg-[#0A2236] text-[#94A3B8]'
+                                        ? 'bg-gradient-to-r from-[#DC2626]/25 to-transparent text-[#FCA5A5]'
+                                        : 'bg-gradient-to-r from-[#2563EB]/25 to-transparent text-[#93C5FD]'
                                 }`}
                             >
-                                {postMatch.winner_side === 'red' ? 'WINNER' : 'RED'}
-                            </span>
+                                {postMatch.winner_side === 'red'
+                                    ? `${selectedSeriesGame?.red_team_name || redTeamName} Victory`
+                                    : `${selectedSeriesGame?.blue_team_name || blueTeamName} Victory`}
+                            </div>
                         </div>
                     </div>
 
-                    {/* Two-Column Player Scoreboard */}
-                    <div className="grid grid-cols-2 gap-[1.2cqw]">
+                    {/* 10-Column Vertical Hero Cards (5 Blue + Gap + 5 Red) */}
+                    <div className="grid grid-cols-[1fr_1.4cqw_1fr] items-stretch">
                         {[
                             {
                                 side: 'blue',
-                                teamName: selectedSeriesGame?.blue_team_name || blueTeamName,
                                 players: postMatch.blue_players || [],
-                                borderClass: 'border-[#3B82F6]/50',
-                                accentClass: 'text-[#93C5FD]',
                                 slideClass: 'anim-analysis-slide-left',
                             },
+                            null,
                             {
                                 side: 'red',
-                                teamName: selectedSeriesGame?.red_team_name || redTeamName,
                                 players: postMatch.red_players || [],
-                                borderClass: 'border-[#EF4444]/50',
-                                accentClass: 'text-[#FCA5A5]',
                                 slideClass: 'anim-analysis-slide-right',
                             },
-                        ].map((col) => (
-                            <div
-                                key={`pm-col-${col.side}`}
-                                className={`${col.slideClass} relative flex flex-col gap-[0.45cqw] overflow-hidden rounded-lg border bg-[#061826]/92 p-[0.85cqw] shadow-xl ${col.borderClass}`}
-                            >
-                                <div className="flex items-center justify-between border-b border-white/10 pb-[0.35cqw] text-[clamp(10px,0.8cqw,14px)] font-bold uppercase tracking-wider text-[#94A3B8]">
-                                    <span className={col.accentClass}>{col.teamName}</span>
-                                    <div className="flex items-center gap-[1.1cqw]">
-                                        <span>K / D / A</span>
-                                        <span>GOLD</span>
-                                        <span>DMG</span>
-                                        <span>TF</span>
-                                    </div>
-                                </div>
+                        ].map((group, groupIdx) => {
+                            if (!group) {
+                                return <div key="pm-spacer" aria-hidden="true" />;
+                            }
 
-                                {col.players.map((player, idx) => {
-                                    const hero =
-                                        (player.local_hero_id && heroMap.get(Number(player.local_hero_id))) ||
-                                        (player.heroid && heroExternalMap.get(Number(player.heroid))) ||
-                                        null;
-                                    const portrait = hero?.portrait_url || hero?.wallpaper_url || null;
-                                    const goldVal = Number(player.gold_total || 0);
-                                    const goldLabel =
-                                        goldVal >= 1000 ? `${(goldVal / 1000).toFixed(1)}k` : String(goldVal);
-                                    const dmgRate = Math.max(0, Math.min(100, Number(player.hero_hurt_rate || 0)));
+                            const isRedSide = group.side === 'red';
 
-                                    return (
-                                        <div
-                                            key={`pm-${col.side}-${idx}`}
-                                            style={{ animationDelay: `${140 + idx * 75}ms` }}
-                                            className={`anim-analysis-metric-row relative flex items-center justify-between gap-2 overflow-hidden rounded border px-[0.65cqw] py-[0.45cqw] ${
-                                                player.is_mvp
-                                                    ? 'border-[#FBBF24]/75 bg-[#FBBF24]/12 shadow-[0_0_16px_rgba(251,191,36,0.2)]'
-                                                    : 'border-white/10 bg-[#0A2236]/75'
-                                            }`}
-                                        >
-                                            {/* Ambient Sheen & Aura like Draft Pick */}
+                            return (
+                                <div
+                                    key={`pm-wing-${group.side}-${groupIdx}`}
+                                    className={`${group.slideClass} grid grid-cols-5 gap-[0.45cqw]`}
+                                >
+                                    {[0, 1, 2, 3, 4].map((idx) => {
+                                        const player = group.players[idx];
+                                        if (!player) {
+                                            return (
+                                                <div
+                                                    key={`pm-empty-${group.side}-${idx}`}
+                                                    className="h-[27cqw] min-h-[210px] rounded-[0.2cqw] border border-white/10 bg-[#061826]/60"
+                                                />
+                                            );
+                                        }
+
+                                        const hero =
+                                            (player.local_hero_id && heroMap.get(Number(player.local_hero_id))) ||
+                                            (player.heroid && heroExternalMap.get(Number(player.heroid))) ||
+                                            null;
+                                        const artSrc =
+                                            (hero?.id && artworkMap[hero.id]) ||
+                                            hero?.wallpaper_url ||
+                                            hero?.portrait_url ||
+                                            null;
+                                        const dmgRate = Math.max(0, Math.min(100, Number(player.hero_hurt_rate || 0)));
+
+                                        return (
                                             <div
-                                                aria-hidden="true"
-                                                className="anim-pick-ambient-sheen pointer-events-none absolute inset-y-0 left-0 z-0 w-[50%]"
-                                                style={{
-                                                    animationDelay: `${idx * 0.7}s`,
-                                                    background: player.is_mvp
-                                                        ? 'linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.22) 50%, transparent 100%)'
-                                                        : col.side === 'red'
-                                                          ? 'linear-gradient(90deg, transparent 0%, rgba(251, 113, 133, 0.12) 50%, transparent 100%)'
-                                                          : 'linear-gradient(90deg, transparent 0%, rgba(94, 234, 212, 0.12) 50%, transparent 100%)',
-                                                }}
-                                            />
-                                            {/* Subtle Animated Damage Share Bar */}
-                                            <div
-                                                aria-hidden="true"
-                                                className="anim-analysis-bar-grow pointer-events-none absolute bottom-0 left-0 h-[2px] origin-left opacity-70"
-                                                style={{
-                                                    width: `${dmgRate}%`,
-                                                    animationDelay: `${260 + idx * 75}ms`,
-                                                    background: player.is_mvp
-                                                        ? '#FBBF24'
-                                                        : col.side === 'red'
-                                                          ? '#FB7185'
-                                                          : '#38BDF8',
-                                                }}
-                                            />
+                                                key={`pm-card-${group.side}-${idx}`}
+                                                style={{ animationDelay: `${idx * 75}ms` }}
+                                                className={`anim-pick-lock-reveal relative flex h-[27cqw] min-h-[210px] flex-col justify-between overflow-hidden bg-[#06101E] shadow-2xl ${
+                                                    player.is_mvp
+                                                        ? 'border-t-2 border-t-[#FBBF24] shadow-[0_0_24px_rgba(251,191,36,0.38)]'
+                                                        : isRedSide
+                                                          ? 'border-t-2 border-t-[#EF4444]/75'
+                                                          : 'border-t-2 border-t-[#3B82F6]/75'
+                                                }`}
+                                            >
+                                                {/* Full Vertical Hero Art */}
+                                                {artSrc ? (
+                                                    <img
+                                                        src={artSrc}
+                                                        alt={hero?.name || 'Hero'}
+                                                        style={{ animationDelay: `${idx * 0.45}s` }}
+                                                        className="anim-pick-idle-zoom absolute inset-0 h-full w-full object-cover object-top"
+                                                    />
+                                                ) : (
+                                                    <div className="absolute inset-0 flex items-center justify-center bg-[#0A2236] text-[clamp(16px,1.6cqw,28px)] font-extrabold text-[#CBD5E1]/50">
+                                                        {hero ? getHeroMonogram(hero.name) : `#${player.heroid}`}
+                                                    </div>
+                                                )}
 
-                                            <div className="relative z-10 flex min-w-0 items-center gap-[0.6cqw]">
-                                                <div className="relative h-[2.8cqw] w-[2.8cqw] min-h-[30px] min-w-[30px] shrink-0 overflow-hidden rounded border border-white/20 bg-[#040D18]">
-                                                    {portrait ? (
-                                                        <img
-                                                            src={portrait}
-                                                            alt={hero?.name || 'Hero'}
-                                                            style={{ animationDelay: `${idx * 0.45}s` }}
-                                                            className="anim-pick-idle-zoom h-full w-full object-cover"
-                                                        />
-                                                    ) : (
-                                                        <div className="flex h-full w-full items-center justify-center text-[clamp(9px,0.8cqw,13px)] font-bold text-[#CBD5E1]">
-                                                            {hero ? getHeroMonogram(hero.name) : `#${player.heroid}`}
-                                                        </div>
-                                                    )}
-                                                    <span className="absolute bottom-0 right-0 rounded-tl bg-black/80 px-1 text-[clamp(8px,0.65cqw,11px)] font-bold text-[#F8FAFC]">
-                                                        {player.max_level}
-                                                    </span>
+                                                {/* Draft-style Ambient Aura & Sheen */}
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="anim-pick-ambient-aura pointer-events-none absolute inset-0 z-10"
+                                                    style={{
+                                                        animationDelay: `${idx * 0.5}s`,
+                                                        background: isRedSide
+                                                            ? 'linear-gradient(180deg, rgba(239,68,68,0.12) 0%, transparent 40%, rgba(127,29,29,0.5) 100%)'
+                                                            : 'linear-gradient(180deg, rgba(56,189,248,0.12) 0%, transparent 40%, rgba(30,58,138,0.5) 100%)',
+                                                    }}
+                                                />
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="anim-pick-ambient-sheen pointer-events-none absolute inset-y-0 left-0 z-10 w-[55%]"
+                                                    style={{
+                                                        animationDelay: `${idx * 0.85}s`,
+                                                        background: player.is_mvp
+                                                            ? 'linear-gradient(90deg, transparent 0%, rgba(251,191,36,0.22) 50%, transparent 100%)'
+                                                            : 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.14) 50%, transparent 100%)',
+                                                    }}
+                                                />
+
+                                                {/* Top & Bottom Readability Gradients */}
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#040812]/90 via-transparent to-[#040812]/95"
+                                                />
+
+                                                {/* Top Player IGN */}
+                                                <div className="relative z-20 px-[0.45cqw] pt-[0.45cqw] text-center">
+                                                    <div className="truncate text-[clamp(10px,0.95cqw,17px)] font-bold text-[#F8FAFC] drop-shadow">
+                                                        {player.name}
+                                                    </div>
+                                                    <div className="truncate text-[clamp(8px,0.7cqw,12px)] font-bold uppercase tracking-wider text-[#94A3B8]">
+                                                        {hero ? hero.name : `Hero #${player.heroid}`}
+                                                    </div>
                                                 </div>
-                                                <div className="min-w-0">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span className="truncate text-[clamp(11px,0.95cqw,17px)] font-extrabold text-[#F8FAFC]">
-                                                            {player.name}
+
+                                                {/* Bottom Stats Stack (Level / MVP / Gold / KDA / DMG) */}
+                                                <div className="relative z-20 flex flex-col items-center gap-[0.22cqw] px-[0.4cqw] pb-[0.55cqw] text-center">
+                                                    <div className="flex items-center gap-1">
+                                                        <span className="rounded border border-white/25 bg-[#0A1628]/90 px-1.5 py-[1px] text-[clamp(8px,0.72cqw,13px)] font-extrabold text-[#F8FAFC]">
+                                                            Lv.{player.max_level}
                                                         </span>
                                                         {player.is_mvp && (
-                                                            <span className="rounded bg-[#FBBF24] px-1.5 py-0.2 text-[clamp(8px,0.65cqw,11px)] font-black text-[#040D18] shadow-[0_0_10px_rgba(251,191,36,0.55)]">
+                                                            <span className="rounded bg-[#FBBF24] px-1.5 py-[1px] text-[clamp(8px,0.72cqw,13px)] font-black text-[#040D18] shadow-[0_0_12px_rgba(251,191,36,0.65)]">
                                                                 MVP
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <div className="truncate text-[clamp(9px,0.75cqw,13px)] font-semibold text-[#94A3B8]">
-                                                        {hero ? hero.name : `Hero #${player.heroid}`} • Score{' '}
-                                                        {Number(player.score || 0).toFixed(1)}
+
+                                                    <div className="tabular text-[clamp(10px,0.9cqw,16px)] font-extrabold text-[#FBBF24]">
+                                                        {Number(player.gold_total || 0).toLocaleString('en-US')}
+                                                    </div>
+
+                                                    <div className="tabular text-[clamp(11px,1.02cqw,18px)] font-black tracking-wide text-[#FFFFFF]">
+                                                        {player.kill_num} / {player.dead_num} / {player.assist_num}
+                                                    </div>
+
+                                                    <div className="text-[clamp(8px,0.68cqw,12px)] font-bold text-[#CBD5E1]">
+                                                        DMG {dmgRate}% • TF {player.fight_rate}%
+                                                    </div>
+
+                                                    <div className="mt-[0.15cqw] h-[2px] w-full overflow-hidden rounded-full bg-white/15">
+                                                        <div
+                                                            className="anim-analysis-bar-grow h-full origin-left"
+                                                            style={{
+                                                                width: `${dmgRate}%`,
+                                                                animationDelay: `${220 + idx * 75}ms`,
+                                                                background: player.is_mvp
+                                                                    ? '#FBBF24'
+                                                                    : isRedSide
+                                                                      ? '#FB7185'
+                                                                      : '#38BDF8',
+                                                            }}
+                                                        />
                                                     </div>
                                                 </div>
                                             </div>
-
-                                            <div className="relative z-10 flex shrink-0 items-center gap-[1cqw] text-right tabular">
-                                                <span className="min-w-[4.2cqw] text-[clamp(11px,0.95cqw,17px)] font-extrabold text-[#F8FAFC]">
-                                                    {player.kill_num}/{player.dead_num}/{player.assist_num}
-                                                </span>
-                                                <span className="min-w-[2.8cqw] text-[clamp(10px,0.85cqw,15px)] font-bold text-[#FBBF24]">
-                                                    {goldLabel}
-                                                </span>
-                                                <span className="min-w-[2.4cqw] text-[clamp(10px,0.85cqw,15px)] font-bold text-[#5EEAD4]">
-                                                    {player.hero_hurt_rate}%
-                                                </span>
-                                                <span className="min-w-[2.4cqw] text-[clamp(10px,0.85cqw,15px)] font-bold text-[#CBD5E1]">
-                                                    {player.fight_rate}%
-                                                </span>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        ))}
+                                        );
+                                    })}
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             ) : (

@@ -180,10 +180,12 @@ class DraftController extends Controller
                     $blueCoach = $draft['blue_coach_name'] ?? '[COACH A]';
                     $redCoach = $draft['red_coach_name'] ?? '[COACH B]';
                     $stageMode = $draft['stage_mode'] ?? 'spotlight';
+                    $draftLayout = $draft['draft_layout'] ?? 'classic';
                     $draft = OverlayMatch::defaultDraftState();
                     $draft['blue_coach_name'] = $blueCoach;
                     $draft['red_coach_name'] = $redCoach;
                     $draft['stage_mode'] = $stageMode;
+                    $draft['draft_layout'] = $draftLayout;
                     $draft['history'] = $historySnapshot;
                     $locked->active_scene = 'draft';
                     $history->forgetCurrentGame($locked);
@@ -242,6 +244,10 @@ class DraftController extends Controller
 
                 case 'set_stage_mode':
                     $draft['stage_mode'] = (string) $validated['stage_mode'];
+                    break;
+
+                case 'set_draft_layout':
+                    $draft['draft_layout'] = (string) $validated['draft_layout'];
                     break;
 
                 case 'set_scene':

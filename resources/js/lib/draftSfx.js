@@ -454,12 +454,19 @@ export function playHeroVoice(url) {
         return;
     }
 
-    // Fallback to HTMLAudioElement immediately while warming the buffer for next time.
+    // Fallback to HTMLAudioElement immediately without double-fetching in parallel.
     stopActiveVoice();
-    preloadHeroVoice(url);
     try {
         const audio = new window.Audio(url);
+        audio.preload = 'auto';
         audio.volume = 0.92;
+        audio.addEventListener(
+            'canplaythrough',
+            () => {
+                preloadHeroVoice(url);
+            },
+            { once: true },
+        );
         activeVoiceAudio = audio;
         const playPromise = audio.play();
         if (playPromise && typeof playPromise.catch === 'function') {

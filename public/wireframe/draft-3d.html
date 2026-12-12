@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wireframe Draft Pick 3D — Sample Hero 3D (Three.js)</title>
+    <style>
+        :root {
+            --bg-dark: #070913;
+            --blue-accent: #38bdf8;
+            --red-accent: #f43f5e;
+            --gold: #fbbf24;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #04060d;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            gap: 12px;
+        }
+
+        .toolbar {
+            width: 100%;
+            max-width: 1280px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #0e1424;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .toolbar-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(168, 85, 247, 0.55);
+            color: #e9d5ff;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            cursor: pointer;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            background: #172036;
+            color: #f8fafc;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover {
+            background: #23304f;
+        }
+
+        .btn.active {
+            background: #6d28d9;
+            border-color: #a855f7;
+        }
+
+        .btn.blue {
+            border-color: rgba(56, 189, 248, 0.55);
+            background: rgba(14, 116, 144, 0.35);
+        }
+
+        .btn.red {
+            border-color: rgba(244, 63, 94, 0.55);
+            background: rgba(190, 18, 60, 0.35);
+        }
+
+        .stage {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background:
+                radial-gradient(circle at 52% 36%, rgba(88, 28, 135, 0.28), transparent 55%),
+                linear-gradient(135deg, #0b1020 0%, #111827 50%, #090d1a 100%);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            container-type: inline-size;
+        }
+
+        .stage.transparent-mode {
+            background-color: #0b1120;
+            background-image:
+                linear-gradient(45deg, #161f33 25%, transparent 25%),
+                linear-gradient(-45deg, #161f33 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #161f33 75%),
+                linear-gradient(-45deg, transparent 75%, #161f33 75%);
+            background-size: 28px 28px;
+            background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+        }
+
+        .camera-placeholder {
+            position: absolute;
+            inset: 0 0 26% 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            text-align: center;
+            padding: 2cqw;
+        }
+
+        .camera-label {
+            padding: 0.5cqw 1.1cqw;
+            border-radius: 999px;
+            border: 1px dashed rgba(148, 163, 184, 0.4);
+            background: rgba(7, 9, 19, 0.65);
+            font-size: clamp(10px, 0.95cqw, 16px);
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .camera-sub {
+            margin-top: 0.45cqw;
+            font-size: clamp(9px, 0.78cqw, 13px);
+            color: rgba(203, 213, 225, 0.72);
+        }
+
+        .spotlight-3d {
+            position: absolute;
+            left: 50%;
+            bottom: 24.5%;
+            transform: translateX(-50%) scale(0.92);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 15;
+        }
+
+        .spotlight-3d.visible {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .hologram-pedestal {
+            width: 21cqw;
+            height: 24cqw;
+            border-radius: 1cqw;
+            border: 1px solid rgba(251, 191, 36, 0.6);
+            background: radial-gradient(circle at 50% 42%, rgba(168, 85, 247, 0.34), rgba(7, 9, 19, 0.92) 76%);
+            box-shadow: 0 0 44px rgba(168, 85, 247, 0.38);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85cqw;
+        }
+
+        .spotlight-canvas {
+            width: 100%;
+            height: 16.5cqw;
+            display: block;
+        }
+
+        .spotlight-caption {
+            text-align: center;
+        }
+
+        .spotlight-tag {
+            font-size: clamp(8px, 0.72cqw, 12px);
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+
+        .spotlight-hero {
+            font-size: clamp(14px, 1.35cqw, 24px);
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .draft-dock {
+            position: absolute;
+            left: 2.2cqw;
+            right: 2.2cqw;
+            bottom: 1.4cqw;
+            display: grid;
+            grid-template-columns: 1fr 16.5cqw 1fr;
+            align-items: end;
+            gap: 0.45cqw;
+            z-index: 20;
+        }
+
+        .team-wing {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4cqw;
+        }
+
+        .picks-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.35cqw;
+        }
+
+        .pick-card {
+            position: relative;
+            height: 10.6cqw;
+            border-radius: 0.2cqw;
+            overflow: hidden;
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            background: linear-gradient(180deg, #1b2438 0%, #090d16 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .pick-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .team-wing.blue .pick-card {
+            border-color: rgba(56, 189, 248, 0.55);
+        }
+
+        .team-wing.red .pick-card {
+            border-color: rgba(244, 63, 94, 0.55);
+        }
+
+        .pick-card.active-turn {
+            border-color: var(--gold) !important;
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
+        }
+
+        .pick-3d-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .pick-empty-label {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(10px, 0.9cqw, 15px);
+            font-weight: 800;
+            color: rgba(148, 163, 184, 0.5);
+        }
+
+        .pick-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 48%, rgba(4, 6, 13, 0.95) 100%);
+            pointer-events: none;
+        }
+
+        .pick-3d-tag {
+            position: absolute;
+            top: 0.35cqw;
+            right: 0.35cqw;
+            font-size: clamp(7px, 0.58cqw, 10px);
+            font-weight: 800;
+            padding: 1px 4px;
+            border-radius: 3px;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #cbd5e1;
+            z-index: 2;
+        }
+
+        .pick-footer {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 0.35cqw 0.3cqw 0.38cqw;
+        }
+
+        .pick-hero-name {
+            font-size: clamp(8px, 0.72cqw, 12px);
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--gold);
+            line-height: 1.05;
+        }
+
+        .pick-player-name {
+            font-size: clamp(9px, 0.85cqw, 15px);
+            font-weight: 700;
+            color: #f8fafc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bans-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.35cqw;
+            padding: 0 0.6cqw;
+        }
+
+        .ban-slot {
+            position: relative;
+            height: 2.55cqw;
+            border-radius: 0.18cqw;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            background: #0b101d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(7px, 0.65cqw, 11px);
+            font-weight: 700;
+            color: #94a3b8;
+            filter: grayscale(100%) contrast(1.1);
+        }
+
+        .ban-slot.filled {
+            background: linear-gradient(135deg, #1f2937, #0f172a);
+            color: #e2e8f0;
+        }
+
+        .ban-slot.filled::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 46%, rgba(239, 68, 68, 0.75) 50%, transparent 54%);
+        }
+
+        .center-hub {
+            display: flex;
+            flex-direction: column;
+            border-radius: 0.25cqw;
+            overflow: hidden;
+            border: 1.5px solid rgba(192, 132, 252, 0.6);
+            background: linear-gradient(180deg, #581c87 0%, #3b0764 55%, #1e1b4b 100%);
+            box-shadow: 0 0 28px rgba(109, 40, 217, 0.55);
+        }
+
+        .hub-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5cqw;
+            padding: 0.35cqw 0.5cqw;
+            background: rgba(15, 10, 35, 0.55);
+            border-bottom: 1px solid rgba(192, 132, 252, 0.35);
+            font-size: clamp(8px, 0.78cqw, 13px);
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #f3e8ff;
+        }
+
+        .hub-stripes {
+            color: #d8b4fe;
+            opacity: 0.7;
+        }
+
+        .hub-main {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            padding: 0.75cqw 0.6cqw 0.55cqw;
+            gap: 0.35cqw;
+            text-align: center;
+        }
+
+        .hub-team-tag {
+            font-size: clamp(11px, 1.1cqw, 20px);
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            color: #ffffff;
+        }
+
+        .hub-crest {
+            margin: 0.35cqw auto;
+            width: 3.1cqw;
+            height: 3.1cqw;
+            border-radius: 0.45cqw;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(9px, 0.85cqw, 15px);
+            font-weight: 900;
+        }
+
+        .hub-crest.blue {
+            border-color: rgba(56, 189, 248, 0.75);
+            color: #7dd3fc;
+        }
+
+        .hub-crest.red {
+            border-color: rgba(244, 63, 94, 0.75);
+            color: #fda4af;
+        }
+
+        .hub-phase {
+            font-size: clamp(7px, 0.65cqw, 11px);
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            color: #e9d5ff;
+            text-transform: uppercase;
+        }
+
+        .hub-timer {
+            font-variant-numeric: tabular-nums;
+            font-size: clamp(12px, 1.25cqw, 22px);
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+
+        .hub-arrow {
+            font-size: clamp(16px, 1.8cqw, 30px);
+            font-weight: 900;
+            color: var(--gold);
+            text-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
+        }
+
+        .hub-bottom-score {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6cqw;
+            padding: 0.28cqw 0.5cqw;
+            background: rgba(10, 6, 24, 0.65);
+            border-top: 1px solid rgba(192, 132, 252, 0.28);
+            font-size: clamp(8px, 0.72cqw, 12px);
+            font-weight: 800;
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <div class="toolbar-title">
+            <span class="badge">Wireframe Draft 3D</span>
+            <span>Sample Hero 3D (Three.js) — Klik kartu hero atau tombol simulasi</span>
+        </div>
+        <div class="toolbar-actions">
+            <button type="button" class="btn" id="btnToggleBg">Toggle Transparan OBS</button>
+            <button type="button" class="btn blue" id="btnSimBluePick">Simulasi Pick Layla (3D)</button>
+            <button type="button" class="btn red" id="btnSimRedPick">Simulasi Pick Kagura (3D)</button>
+            <button type="button" class="btn active" id="btnToggleSpotlight">Toggle 3D Pop-up</button>
+        </div>
+    </div>
+
+    <div class="stage" id="stage">
+        <div class="camera-placeholder">
+            <div class="camera-label">Player Cam / Stage Broadcast Area (Transparan di OBS)</div>
+            <div class="camera-sub">
+                Klik kartu hero di bawah untuk melihat model 3D-nya di Spotlight tengah.
+            </div>
+        </div>
+
+        <div class="spotlight-3d" id="spotlight3d">
+            <div class="hologram-pedestal">
+                <div class="spotlight-tag" id="spotlightPhase">BLUE SIDE 3D PICK</div>
+                <canvas class="spotlight-canvas" id="spotlightCanvas" width="320" height="260"></canvas>
+                <div class="spotlight-caption">
+                    <div class="spotlight-hero" id="spotlightHero">HAYABUSA</div>
+                    <div class="camera-sub" style="margin-top: 2px;">Interactive 3D Hero Stage</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="draft-dock">
+            <div class="team-wing blue">
+                <div class="picks-row" id="bluePicks"></div>
+                <div class="bans-row" id="blueBans"></div>
+            </div>
+
+            <div class="center-hub">
+                <div class="hub-top-bar">
+                    <span class="hub-stripes">//</span>
+                    <span>LOWER BRACKET</span>
+                    <span class="hub-stripes">//</span>
+                </div>
+                <div class="hub-main">
+                    <div>
+                        <div class="hub-team-tag">ONIC</div>
+                        <div class="hub-crest blue">ONC</div>
+                        <div class="hub-phase" id="bluePhaseLabel">PICK</div>
+                        <div class="hub-timer">0:24</div>
+                    </div>
+                    <div class="hub-arrow" id="turnArrow">&lsaquo;</div>
+                    <div>
+                        <div class="hub-team-tag">EVOS</div>
+                        <div class="hub-crest red">EVS</div>
+                        <div class="hub-phase" id="redPhaseLabel">RESERVE</div>
+                        <div class="hub-timer">0:30</div>
+                    </div>
+                </div>
+                <div class="hub-bottom-score">
+                    <span>BO3</span>
+                    <span>•</span>
+                    <span>GAME 1</span>
+                    <span>•</span>
+                    <span>1 - 0</span>
+                </div>
+            </div>
+
+            <div class="team-wing red">
+                <div class="picks-row" id="redPicks"></div>
+                <div class="bans-row" id="redBans"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        const GLB_HERO_MODELS = {
+            Layla: { url: '/wireframe/models/layla.glb', accent: 0x38bdf8 },
+            Kagura: { url: '/wireframe/models/kagura.glb', accent: 0xf43f5e },
+        };
+
+        const HERO_PRESETS = {
+            Arlott: { primary: 0x6366f1, accent: 0xf43f5e, visor: 0x38bdf8, style: 'lancer' },
+            Layla: { primary: 0x1d4ed8, accent: 0x38bdf8, visor: 0xfbbf24, style: 'mage' },
+            Hayabusa: { primary: 0x1e293b, accent: 0x7c3aed, visor: 0xef4444, style: 'ninja' },
+            Valentina: { primary: 0x4c1d95, accent: 0xc084fc, visor: 0xfde047, style: 'mage' },
+            Harith: { primary: 0x1d4ed8, accent: 0x38bdf8, visor: 0xfbbf24, style: 'mage' },
+            Terizla: { primary: 0x451a03, accent: 0xf97316, visor: 0xef4444, style: 'tank' },
+            Kagura: { primary: 0x0f766e, accent: 0x60a5fa, visor: 0xfde047, style: 'mage' },
+            Ling: { primary: 0x0f766e, accent: 0x5eead4, visor: 0xe0f2fe, style: 'ninja' },
+            Zhuxin: { primary: 0x701a75, accent: 0xf472b6, visor: 0xfef08a, style: 'mage' },
+            Moskov: { primary: 0x312e81, accent: 0xa855f7, visor: 0x22d3ee, style: 'lancer' },
+        };
+
+        const blueRoster = [
+            { player: 'Lutpiii', hero: 'Arlott' },
+            { player: 'Kairi', hero: 'Hayabusa' },
+            { player: 'Sanz', hero: 'Valentina' },
+            { player: 'CW', hero: 'Layla' },
+            { player: 'Kiboy', hero: '' },
+        ];
+
+        const redRoster = [
+            { player: 'Fluffy', hero: 'Terizla' },
+            { player: 'Anavel', hero: 'Ling' },
+            { player: 'Clover', hero: 'Kagura' },
+            { player: 'Branz', hero: 'Moskov' },
+            { player: 'DreamS', hero: '' },
+        ];
+
+        const blueBanHeroes = ['Fanny', 'Nolan', 'Mathilda', 'Chip', 'Suyou'];
+        const redBanHeroes = ['Lukas', 'Aurora', 'Hylos', 'Tigreal', 'Khaleed'];
+
+        let activeSide = 'blue';
+        let activeIndex = 4;
+        let spotlightHeroName = 'Hayabusa';
+        let spotlightTimer = null;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
+        camera.position.set(0, 1.15, 3.6);
+        camera.lookAt(0, 0.75, 0);
+
+        const sceneCache = new Map();
+        const gltfLoader = new GLTFLoader();
+
+        function attachRealGlbModel(heroName, entry) {
+            const glbCfg = GLB_HERO_MODELS[heroName];
+            if (!glbCfg) {
+                return;
+            }
+            gltfLoader.load(
+                glbCfg.url,
+                (gltf) => {
+                    const model = gltf.scene;
+                    // Auto-normalize scale and center X/Z so any exported MLBB .glb fits the card & spotlight cleanly.
+                    const box = new THREE.Box3().setFromObject(model);
+                    const size = new THREE.Vector3();
+                    const center = new THREE.Vector3();
+                    box.getSize(size);
+                    box.getCenter(center);
+
+                    const maxDim = Math.max(size.y, size.x, size.z, 0.001);
+                    const scale = 1.55 / maxDim;
+                    model.scale.setScalar(scale);
+                    model.position.x = -center.x * scale;
+                    model.position.z = -center.z * scale;
+                    model.position.y = -box.min.y * scale + 0.04;
+
+                    if (entry.placeholderGroup) {
+                        entry.root.remove(entry.placeholderGroup);
+                    }
+                    entry.root.add(model);
+
+                    if (gltf.animations && gltf.animations.length > 0) {
+                        const mixer = new THREE.AnimationMixer(model);
+                        const actionClip = gltf.animations.find((c) => /action|show|intro|debut/i.test(c.name));
+                        const idleClip =
+                            gltf.animations.find((c) => /idle|stand|loop/i.test(c.name)) || gltf.animations[0];
+
+                        const idleAction = mixer.clipAction(idleClip);
+                        idleAction.play();
+
+                        entry.mixer = mixer;
+                        entry.idleAction = idleAction;
+                        entry.actionClip = actionClip ? mixer.clipAction(actionClip) : null;
+                        entry.hasSkeletalAnim = true;
+
+                        // Play entrance action immediately if available (e.g. Kagura's city_action -> city_idle).
+                        if (entry.actionClip) {
+                            entry.actionClip.reset();
+                            entry.actionClip.setLoop(THREE.LoopRepeat, Infinity);
+                            entry.actionClip.play();
+                            idleAction.stop();
+                        }
+                    }
+                },
+                undefined,
+                () => {
+                    // Keep geometric fallback if file fails to load.
+                },
+            );
+        }
+
+        function buildHeroScene(heroName) {
+            if (sceneCache.has(heroName)) {
+                return sceneCache.get(heroName);
+            }
+
+            const preset = HERO_PRESETS[heroName] || {
+                primary: 0x334155,
+                accent: 0x38bdf8,
+                visor: 0xfbbf24,
+                style: 'fighter',
+            };
+
+            const scene = new THREE.Scene();
+
+            const ambient = new THREE.AmbientLight(0xffffff, 1.1);
+            scene.add(ambient);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+            keyLight.position.set(2.5, 4, 3);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.PointLight(preset.accent, 3.8, 10);
+            rimLight.position.set(-2, 2.2, -1.5);
+            scene.add(rimLight);
+
+            const root = new THREE.Group();
+            const placeholderGroup = new THREE.Group();
+
+            const bodyMat = new THREE.MeshStandardMaterial({
+                color: preset.primary,
+                metalness: 0.55,
+                roughness: 0.35,
+            });
+            const accentMat = new THREE.MeshStandardMaterial({
+                color: preset.accent,
+                metalness: 0.7,
+                roughness: 0.25,
+                emissive: preset.accent,
+                emissiveIntensity: 0.22,
+            });
+            const visorMat = new THREE.MeshStandardMaterial({
+                color: preset.visor,
+                emissive: preset.visor,
+                emissiveIntensity: 1.4,
+            });
+
+            // Pedestal ring
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.04, 12, 36), accentMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = 0.02;
+            root.add(ring);
+
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.26, 0.88, 8), bodyMat);
+            torso.position.y = 0.55;
+            placeholderGroup.add(torso);
+
+            const chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), visorMat);
+            chestCore.position.set(0, 0.65, 0.3);
+            placeholderGroup.add(chestCore);
+
+            [-0.45, 0.45].forEach((xPos) => {
+                const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.32), accentMat);
+                pauldron.position.set(xPos, 0.88, 0);
+                pauldron.rotation.z = xPos < 0 ? 0.28 : -0.28;
+                placeholderGroup.add(pauldron);
+            });
+
+            const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25, 0), bodyMat);
+            head.position.y = 1.24;
+            placeholderGroup.add(head);
+
+            const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.07, 0.24), visorMat);
+            visor.position.set(0, 1.26, 0.14);
+            placeholderGroup.add(visor);
+
+            if (preset.style === 'ninja') {
+                [-0.22, 0.22].forEach((xPos, i) => {
+                    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.15, 0.03), accentMat);
+                    blade.position.set(xPos, 1.05, -0.26);
+                    blade.rotation.z = i === 0 ? 0.38 : -0.38;
+                    placeholderGroup.add(blade);
+                });
+            } else if (preset.style === 'tank') {
+                const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.08, 6), accentMat);
+                shield.rotation.x = Math.PI / 2;
+                shield.position.set(-0.56, 0.62, 0.25);
+                placeholderGroup.add(shield);
+            } else if (preset.style === 'mage') {
+                const orbGroup = new THREE.Group();
+                for (let i = 0; i < 3; i++) {
+                    const angle = (i / 3) * Math.PI * 2;
+                    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), visorMat);
+                    orb.position.set(Math.cos(angle) * 0.65, 1.15, Math.sin(angle) * 0.65);
+                    orbGroup.add(orb);
+                }
+                placeholderGroup.add(orbGroup);
+                root.userData.orbGroup = orbGroup;
+            } else if (preset.style === 'lancer') {
+                const spear = new THREE.Mesh(new THREE.ConeGeometry(0.08, 1.65, 6), accentMat);
+                spear.position.set(0.58, 0.9, 0.15);
+                spear.rotation.z = -0.18;
+                placeholderGroup.add(spear);
+            } else {
+                [-0.52, 0.52].forEach((xPos) => {
+                    const fist = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), visorMat);
+                    fist.position.set(xPos, 0.5, 0.22);
+                    placeholderGroup.add(fist);
+                });
+            }
+
+            root.add(placeholderGroup);
+            scene.add(root);
+            const entry = {
+                scene,
+                root,
+                placeholderGroup,
+                mixer: null,
+                idleAction: null,
+                actionClip: null,
+                hasSkeletalAnim: false,
+            };
+            sceneCache.set(heroName, entry);
+            attachRealGlbModel(heroName, entry);
+            return entry;
+        }
+
+        function renderWing(picksEl, bansEl, roster, bans, side) {
+            picksEl.innerHTML = roster
+                .map((slot, idx) => {
+                    const isEmpty = !slot.hero;
+                    const isActive = side === activeSide && idx === activeIndex;
+                    return `
+                        <div class="pick-card ${isEmpty ? 'empty' : ''} ${isActive ? 'active-turn' : ''}" data-side="${side}" data-hero="${slot.hero}">
+                            ${
+                                isEmpty
+                                    ? `<div class="pick-empty-label">P${idx + 1}</div>`
+                                    : `<canvas class="pick-3d-canvas" data-hero-canvas="${slot.hero}" width="180" height="220"></canvas>`
+                            }
+                            <span class="pick-3d-tag">3D</span>
+                            <div class="pick-gradient"></div>
+                            <div class="pick-footer">
+                                ${slot.hero ? `<div class="pick-hero-name">${slot.hero}</div>` : ''}
+                                <div class="pick-player-name">${slot.player}</div>
+                            </div>
+                        </div>
+                    `;
+                })
+                .join('');
+
+            bansEl.innerHTML = bans
+                .map((hero) => `<div class="ban-slot ${hero ? 'filled' : ''}">${hero || 'BAN'}</div>`)
+                .join('');
+        }
+
+        function renderAll() {
+            renderWing(document.getElementById('bluePicks'), document.getElementById('blueBans'), blueRoster, blueBanHeroes, 'blue');
+            renderWing(document.getElementById('redPicks'), document.getElementById('redBans'), redRoster, redBanHeroes, 'red');
+            document.getElementById('turnArrow').innerHTML = activeSide === 'blue' ? '&lsaquo;' : '&rsaquo;';
+            document.getElementById('bluePhaseLabel').textContent = activeSide === 'blue' ? 'PICK' : 'RESERVE';
+            document.getElementById('redPhaseLabel').textContent = activeSide === 'red' ? 'PICK' : 'RESERVE';
+
+            document.querySelectorAll('.pick-card[data-hero]').forEach((card) => {
+                card.addEventListener('click', () => {
+                    const hero = card.getAttribute('data-hero');
+                    const side = card.getAttribute('data-side');
+                    if (hero) {
+                        showSpotlight(side, hero);
+                    }
+                });
+            });
+        }
+
+        function showSpotlight(side, heroName) {
+            spotlightHeroName = heroName;
+            const box = document.getElementById('spotlight3d');
+            document.getElementById('spotlightPhase').textContent =
+                side === 'blue' ? 'BLUE SIDE 3D PICK' : 'RED SIDE 3D PICK';
+            document.getElementById('spotlightHero').textContent = heroName || 'HERO 3D';
+            box.classList.add('visible');
+            if (spotlightTimer) clearTimeout(spotlightTimer);
+            spotlightTimer = setTimeout(() => box.classList.remove('visible'), 4200);
+        }
+
+        let lastFrameMs = 0;
+
+        function drawToTargetCanvas(targetCanvas, heroName, t, deltaSec, isSpotlight = false) {
+            const entry = buildHeroScene(heroName);
+            const { scene, root, mixer, hasSkeletalAnim } = entry;
+            if (mixer && deltaSec > 0) {
+                mixer.update(deltaSec);
+            }
+
+            if (isSpotlight) {
+                // Continuous turntable rotation in spotlight so 3D depth is unmistakable even for static .glb models.
+                root.rotation.y = hasSkeletalAnim ? Math.sin(t * 0.85) * 0.55 : t * 0.9;
+                root.position.y = Math.sin(t * 2.4) * 0.04;
+            } else {
+                root.rotation.y = hasSkeletalAnim ? Math.sin(t * 0.65) * 0.35 : Math.sin(t * 1.1) * 0.6;
+                root.position.y = Math.sin(t * 2.2) * 0.035;
+            }
+
+            if (root.userData.orbGroup) {
+                root.userData.orbGroup.rotation.y = t * 1.8;
+            }
+
+            const w = targetCanvas.width;
+            const h = targetCanvas.height;
+            renderer.setSize(w, h, false);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.render(scene, camera);
+
+            const ctx2d = targetCanvas.getContext('2d');
+            if (ctx2d) {
+                ctx2d.clearRect(0, 0, w, h);
+                ctx2d.drawImage(renderer.domElement, 0, 0, w, h);
+            }
+        }
+
+        function animate(nowMs) {
+            const t = nowMs * 0.001;
+            const deltaSec = lastFrameMs ? Math.min(0.05, (nowMs - lastFrameMs) * 0.001) : 0;
+            lastFrameMs = nowMs;
+
+            document.querySelectorAll('canvas[data-hero-canvas]').forEach((canvas, idx) => {
+                const heroName = canvas.getAttribute('data-hero-canvas');
+                if (heroName) {
+                    drawToTargetCanvas(canvas, heroName, t + idx * 0.7, deltaSec, false);
+                }
+            });
+
+            const spotlightBox = document.getElementById('spotlight3d');
+            const spotlightCanvas = document.getElementById('spotlightCanvas');
+            if (spotlightBox.classList.contains('visible') && spotlightHeroName) {
+                drawToTargetCanvas(spotlightCanvas, spotlightHeroName, t, deltaSec, true);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        document.getElementById('btnToggleBg').addEventListener('click', (e) => {
+            document.getElementById('stage').classList.toggle('transparent-mode');
+            e.currentTarget.classList.toggle('active');
+        });
+
+        document.getElementById('btnSimBluePick').addEventListener('click', () => {
+            activeSide = 'blue';
+            activeIndex = 3;
+            blueRoster[3].hero = 'Layla';
+            renderAll();
+            showSpotlight('blue', 'Layla');
+        });
+
+        document.getElementById('btnSimRedPick').addEventListener('click', () => {
+            activeSide = 'red';
+            activeIndex = 2;
+            redRoster[2].hero = 'Kagura';
+            renderAll();
+            showSpotlight('red', 'Kagura');
+        });
+
+        document.getElementById('btnToggleSpotlight').addEventListener('click', () => {
+            document.getElementById('spotlight3d').classList.toggle('visible');
+        });
+
+        renderAll();
+        showSpotlight('red', 'Kagura');
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>

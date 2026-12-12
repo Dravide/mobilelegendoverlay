@@ -488,6 +488,33 @@ export default function LiveConsoleSection({
                                         >
                                             Stage: Kamera OBS
                                         </Button>
+                                        <span className="mx-1 h-4 w-px bg-[var(--border)]" />
+                                        <Button
+                                            size="sm"
+                                            variant={(draft.draft_layout || 'classic') === 'classic' ? 'primary' : 'default'}
+                                            onClick={() =>
+                                                onDraftAction(
+                                                    { action: 'set_draft_layout', draft_layout: 'classic' },
+                                                    'Tampilan Draft beralih ke Mode Klasik.',
+                                                )
+                                            }
+                                        >
+                                            Draft: Klasik
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            variant={
+                                                (draft.draft_layout || 'classic') === 'bottom_dock' ? 'primary' : 'default'
+                                            }
+                                            onClick={() =>
+                                                onDraftAction(
+                                                    { action: 'set_draft_layout', draft_layout: 'bottom_dock' },
+                                                    'Tampilan Draft beralih ke Mode Bottom Dock.',
+                                                )
+                                            }
+                                        >
+                                            Draft: Bottom Dock
+                                        </Button>
                                     </div>
                                     <div className="ml-auto flex flex-wrap gap-2">
                                         <Button

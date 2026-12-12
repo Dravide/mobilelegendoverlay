@@ -108,6 +108,7 @@ class OverlayMatch extends Model
      *     red_coach_name?: string,
      *     draft_locked?: bool,
      *     stage_mode?: string,
+     *     draft_layout?: string,
      *     history: list<array<string, mixed>>
      * }
      */
@@ -122,6 +123,7 @@ class OverlayMatch extends Model
             'red_coach_name' => '[COACH B]',
             'draft_locked' => false,
             'stage_mode' => 'spotlight',
+            'draft_layout' => 'classic',
             'active_step' => 0,
             'auto_advance' => true,
             'timer_seconds' => 30,

@@ -36,6 +36,7 @@ class DraftActionRequest extends FormRequest
                     'complete_draft',
                     'reopen_draft',
                     'set_stage_mode',
+                    'set_draft_layout',
                     'set_scene',
                 ]),
             ],
@@ -47,6 +48,7 @@ class DraftActionRequest extends FormRequest
             'to_index' => ['required_if:action,swap', 'integer', 'min:0', 'max:4'],
             'auto_advance' => ['required_if:action,toggle_auto_advance', 'boolean'],
             'stage_mode' => ['required_if:action,set_stage_mode', 'string', Rule::in(['spotlight', 'camera'])],
+            'draft_layout' => ['required_if:action,set_draft_layout', 'string', Rule::in(['classic', 'bottom_dock'])],
             'scene' => ['required_if:action,set_scene', 'string', Rule::in(['draft', 'analysis', 'ingame', 'victory'])],
         ];
     }

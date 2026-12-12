@@ -313,6 +313,277 @@ export default function DraftAnalysisOverlayCanvas({
         return artworkMap[heroId] || artworkMap[String(heroId)] || null;
     };
 
+    const draftLayout = draft.draft_layout || 'classic';
+    const canvasBgStyle = transparent
+        ? { backgroundColor: 'transparent' }
+        : backdrop === 'chroma'
+          ? { backgroundColor: 'var(--chroma)' }
+          : backdrop === 'arena'
+            ? { backgroundColor: 'var(--arena-bg)' }
+            : { backgroundColor: '#050A14' };
+
+    if (draftLayout === 'bottom_dock') {
+        const renderDockAnalysisWing = (side) => {
+            const isRed = side === 'red';
+            const picks = isRed ? redPicks : bluePicks;
+            const players = isRed ? redPlayers : bluePlayers;
+            const sideState = isRed ? redAnalysis : blueAnalysis;
+            const defaultLanes = ['EXP', 'JGL', 'MID', 'GOLD', 'ROAM'];
+            const slotOrder = isRed ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
+
+            return (
+                <div className="grid grid-cols-5 gap-[0.4cqw]">
+                    {slotOrder.map((idx, visualIdx) => {
+                        const heroId = picks[idx];
+                        const hero = heroId ? heroMap.get(Number(heroId)) : null;
+                        const artSrc = resolveArtwork(heroId) || hero?.wallpaper_url || hero?.portrait_url || null;
+                        const playerName = players[idx] || `[Player ${idx + 1}]`;
+                        const lane = sideState.lanes[idx] || defaultLanes[idx];
+                        const spell = sideState.spells[idx] || 'flicker';
+
+                        return (
+                            <div
+                                key={`dock-ana-${side}-${idx}`}
+                                className={`relative flex h-[22cqw] min-h-[175px] flex-col justify-between overflow-hidden bg-[#060D1A]/90 shadow-2xl ${
+                                    isRed ? 'border-t-2 border-t-[#F43F5E]/80' : 'border-t-2 border-t-[#38BDF8]/80'
+                                }`}
+                            >
+                                {hero && artSrc ? (
+                                    <img
+                                        src={artSrc}
+                                        alt={hero.name}
+                                        style={{ animationDelay: `${visualIdx * 0.45}s` }}
+                                        className="anim-pick-idle-zoom absolute inset-0 h-full w-full object-cover object-top"
+                                    />
+                                ) : (
+                                    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-[#111C30]/85 to-[#060B14]/95 text-[clamp(14px,1.4cqw,24px)] font-extrabold text-[#64748B]/50">
+                                        {hero ? getHeroMonogram(hero.name) : `P${idx + 1}`}
+                                    </div>
+                                )}
+
+                                <div
+                                    aria-hidden="true"
+                                    className="anim-pick-ambient-aura pointer-events-none absolute inset-0 z-10"
+                                    style={{
+                                        animationDelay: `${visualIdx * 0.5}s`,
+                                        background: isRed
+                                            ? 'linear-gradient(180deg, rgba(244,63,94,0.14) 0%, transparent 45%, rgba(159,18,57,0.52) 100%)'
+                                            : 'linear-gradient(180deg, rgba(56,189,248,0.14) 0%, transparent 45%, rgba(3,105,161,0.52) 100%)',
+                                    }}
+                                />
+                                <div
+                                    aria-hidden="true"
+                                    className="anim-pick-ambient-sheen pointer-events-none absolute inset-y-0 left-0 z-10 w-[55%]"
+                                    style={{
+                                        animationDelay: `${visualIdx * 0.85}s`,
+                                        background: isRed
+                                            ? 'linear-gradient(90deg, transparent 0%, rgba(251,113,133,0.18) 50%, transparent 100%)'
+                                            : 'linear-gradient(90deg, transparent 0%, rgba(94,234,212,0.18) 50%, transparent 100%)',
+                                    }}
+                                />
+
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#04060D]/85 via-transparent to-[#04060D]/95"
+                                />
+
+                                {/* Top Lane + Battle Spell Pop-in */}
+                                <div
+                                    style={{ animationDelay: `${enterDelayMs + visualIdx * 60}ms` }}
+                                    className="anim-analysis-spell-pop relative z-20 flex items-center justify-between px-[0.4cqw] pt-[0.45cqw]"
+                                >
+                                    <span className="inline-flex items-center gap-1 rounded bg-[#0B1220]/90 px-1.5 py-[1px] text-[clamp(8px,0.68cqw,12px)] font-extrabold text-[#FBBF24]">
+                                        <LaneIcon
+                                            lane={lane}
+                                            className="h-[1.05cqw] w-[1.05cqw] min-h-[12px] min-w-[12px]"
+                                        />
+                                        {lane}
+                                    </span>
+                                    <BattleSpellIcon spell={spell} />
+                                </div>
+
+                                {/* Bottom Player & Hero */}
+                                <div className="relative z-20 px-[0.35cqw] pb-[0.55cqw] text-center">
+                                    <div className="truncate text-[clamp(10px,0.92cqw,17px)] font-bold text-[#F8FAFC] drop-shadow">
+                                        {playerName}
+                                    </div>
+                                    <div className="truncate text-[clamp(9px,0.85cqw,16px)] font-black uppercase leading-tight text-[#FBBF24]">
+                                        {hero ? hero.name : `PICK ${idx + 1}`}
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            );
+        };
+
+        return (
+            <div
+                className="relative flex aspect-video w-full min-w-[780px] flex-col justify-between overflow-hidden px-[2.4cqw] py-[1.8cqw] text-[#F8FAFC] [container-type:inline-size]"
+                style={canvasBgStyle}
+            >
+                {/* Header matching 10-Column Draft Pick */}
+                <div className="relative z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-[1.2cqw]">
+                    <div className="flex items-center justify-end gap-[0.8cqw] text-right">
+                        <div>
+                            <div className="truncate text-[clamp(14px,1.45cqw,28px)] font-black uppercase text-[#93C5FD]">
+                                {match.blue_team_name}
+                            </div>
+                            <span className="anim-analysis-slide-left inline-block rounded-full border border-white/15 bg-[#0A1628]/85 px-2.5 py-[1px] text-[clamp(8px,0.68cqw,12px)] font-extrabold uppercase tracking-wider text-[#5EEAD4]">
+                                {blueAnalysis.draft_identity}
+                            </span>
+                        </div>
+                        <TeamCrestBadge
+                            src={logos.blue}
+                            teamName={match.blue_team_name}
+                            teamTag={match.blue_tag}
+                            side="blue"
+                            className="h-[2.6cqw] w-[2.6cqw] min-h-[26px] min-w-[26px]"
+                            textClassName="text-[clamp(10px,0.95cqw,18px)]"
+                        />
+                        <div className="anim-analysis-slide-down border-t-2 border-t-[#FBBF24] bg-[#081324]/90 px-[0.75cqw] py-[0.35cqw] text-center">
+                            <div className="tabular text-[clamp(14px,1.5cqw,28px)] font-black leading-none text-[#FBBF24]">
+                                <AnimatedNumber value={blueAnalysis.lineup_rating} decimals={1} delayMs={enterDelayMs} />
+                            </div>
+                            <div className="text-[clamp(7px,0.6cqw,10px)] font-bold uppercase text-[#94A3B8]">RATING</div>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col items-center text-center">
+                        {logos.event && (
+                            <LogoImage
+                                src={logos.event}
+                                alt={match.tournament_name}
+                                className="anim-event-logo mb-[0.3cqw] h-[5.5cqw] w-auto max-w-[18cqw] min-h-[44px]"
+                                imgClassName="h-full w-auto max-w-full object-contain"
+                            />
+                        )}
+                        <span className="text-[clamp(8px,0.72cqw,13px)] font-extrabold uppercase tracking-[0.2em] text-[#5EEAD4]">
+                            DRAFT ANALYSIS • GAME {match.game_number}
+                        </span>
+                        <span className="text-[clamp(13px,1.35cqw,24px)] font-black uppercase tracking-wider text-[#F8FAFC]">
+                            LINEUP COMPARISON
+                        </span>
+                    </div>
+
+                    <div className="flex items-center justify-start gap-[0.8cqw] text-left">
+                        <div className="anim-analysis-slide-down border-t-2 border-t-[#FBBF24] bg-[#081324]/90 px-[0.75cqw] py-[0.35cqw] text-center">
+                            <div className="tabular text-[clamp(14px,1.5cqw,28px)] font-black leading-none text-[#FBBF24]">
+                                <AnimatedNumber value={redAnalysis.lineup_rating} decimals={1} delayMs={enterDelayMs} />
+                            </div>
+                            <div className="text-[clamp(7px,0.6cqw,10px)] font-bold uppercase text-[#94A3B8]">RATING</div>
+                        </div>
+                        <TeamCrestBadge
+                            src={logos.red}
+                            teamName={match.red_team_name}
+                            teamTag={match.red_tag}
+                            side="red"
+                            className="h-[2.6cqw] w-[2.6cqw] min-h-[26px] min-w-[26px]"
+                            textClassName="text-[clamp(10px,0.95cqw,18px)]"
+                        />
+                        <div>
+                            <div className="truncate text-[clamp(14px,1.45cqw,28px)] font-black uppercase text-[#FCA5A5]">
+                                {match.red_team_name}
+                            </div>
+                            <span className="anim-analysis-slide-right inline-block rounded-full border border-white/15 bg-[#0A1628]/85 px-2.5 py-[1px] text-[clamp(8px,0.68cqw,12px)] font-extrabold uppercase tracking-wider text-[#5EEAD4]">
+                                {redAnalysis.draft_identity}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Same 10-Column Hero Lineup (Seamless zoom-morph from Draft Pick) */}
+                <div className="anim-dock-morph-zoom relative z-20 my-auto grid grid-cols-[1fr_1.6cqw_1fr] items-stretch">
+                    {renderDockAnalysisWing('blue')}
+                    <div aria-hidden="true" />
+                    {renderDockAnalysisWing('red')}
+                </div>
+
+                {/* Bottom Tactical Metrics Matrix (Replaces Ban Row) */}
+                <div
+                    style={{ animationDelay: '100ms', animationDuration: '820ms' }}
+                    className="anim-analysis-slide-up relative z-20 grid grid-cols-[16cqw_1fr_16cqw] items-stretch gap-[1cqw]"
+                >
+                    <div className="flex flex-col justify-center gap-[0.4cqw] border-t-2 border-t-[#38BDF8] bg-[#081222]/92 px-[1cqw] py-[0.75cqw]">
+                        <div className="flex items-center justify-between text-[clamp(9px,0.82cqw,14px)] font-bold">
+                            <span className="text-[clamp(8px,0.7cqw,12px)] uppercase text-[#94A3B8]">Counter Index</span>
+                            <span className="tabular font-black text-[#4ADE80]">
+                                {Number(blueAnalysis.counter_index) >= 0 ? '+' : ''}
+                                {Number(blueAnalysis.counter_index).toFixed(1)}
+                            </span>
+                        </div>
+                        <div className="flex items-center justify-between text-[clamp(9px,0.82cqw,14px)] font-bold">
+                            <span className="text-[clamp(8px,0.7cqw,12px)] uppercase text-[#94A3B8]">Total Used</span>
+                            <span className="font-black text-white">{blueAnalysis.total_used}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-[clamp(9px,0.82cqw,14px)] font-bold">
+                            <span className="text-[clamp(8px,0.7cqw,12px)] uppercase text-[#94A3B8]">Winrate</span>
+                            <span className="font-black text-[#5EEAD4]">{blueAnalysis.winrate}</span>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-x-[1.6cqw] gap-y-[0.45cqw] border-t-2 border-t-[#5EEAD4] bg-[#081222]/92 px-[1.2cqw] py-[0.7cqw]">
+                        {ANALYSIS_METRICS.map((metric, mIdx) => {
+                            const blueVal = Number(blueAnalysis.metrics?.[metric.key] ?? 0);
+                            const redVal = Number(redAnalysis.metrics?.[metric.key] ?? 0);
+                            const bluePct = Math.max(0, Math.min(100, (blueVal / 10) * 100));
+                            const redPct = Math.max(0, Math.min(100, (redVal / 10) * 100));
+
+                            return (
+                                <div key={metric.key} className="flex flex-col gap-[0.2cqw]">
+                                    <div className="flex items-center justify-between text-[clamp(8px,0.72cqw,13px)] font-extrabold">
+                                        <span className="tabular text-[#7DD3FC]">{blueVal.toFixed(1)}</span>
+                                        <span className="uppercase tracking-wider text-[#CBD5E1]">{metric.label}</span>
+                                        <span className="tabular text-[#FDA4AF]">{redVal.toFixed(1)}</span>
+                                    </div>
+                                    <div className="grid h-[0.45cqw] min-h-[5px] grid-cols-2 gap-1">
+                                        <div className="overflow-hidden rounded-[2px] bg-white/10">
+                                            <div
+                                                className="anim-analysis-bar-grow ml-auto h-full origin-right bg-gradient-to-r from-[#2563EB] to-[#38BDF8]"
+                                                style={{
+                                                    width: `${bluePct}%`,
+                                                    animationDelay: `${enterDelayMs + mIdx * 55}ms`,
+                                                }}
+                                            />
+                                        </div>
+                                        <div className="overflow-hidden rounded-[2px] bg-white/10">
+                                            <div
+                                                className="anim-analysis-bar-grow h-full origin-left bg-gradient-to-r from-[#F43F5E] to-[#DC2626]"
+                                                style={{
+                                                    width: `${redPct}%`,
+                                                    animationDelay: `${enterDelayMs + mIdx * 55}ms`,
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="flex flex-col justify-center gap-[0.4cqw] border-t-2 border-t-[#F43F5E] bg-[#081222]/92 px-[1cqw] py-[0.75cqw]">
+                        <div className="flex items-center justify-between text-[clamp(9px,0.82cqw,14px)] font-bold">
+                            <span className="tabular font-black text-[#FB7185]">
+                                {Number(redAnalysis.counter_index) >= 0 ? '+' : ''}
+                                {Number(redAnalysis.counter_index).toFixed(1)}
+                            </span>
+                            <span className="text-[clamp(8px,0.7cqw,12px)] uppercase text-[#94A3B8]">Counter Index</span>
+                        </div>
+                        <div className="flex items-center justify-between text-[clamp(9px,0.82cqw,14px)] font-bold">
+                            <span className="font-black text-white">{redAnalysis.total_used}</span>
+                            <span className="text-[clamp(8px,0.7cqw,12px)] uppercase text-[#94A3B8]">Total Used</span>
+                        </div>
+                        <div className="flex items-center justify-between text-[clamp(9px,0.82cqw,14px)] font-bold">
+                            <span className="font-black text-[#FCA5A5]">{redAnalysis.winrate}</span>
+                            <span className="text-[clamp(8px,0.7cqw,12px)] uppercase text-[#94A3B8]">Winrate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     const arenaStyle =
         backdrop === 'chroma'
             ? { backgroundColor: 'var(--chroma)' }

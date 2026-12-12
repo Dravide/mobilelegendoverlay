@@ -890,7 +890,7 @@ export default function DraftOverlayCanvas({
             actionId: lastAction.action_id,
             heroId: lastAction.hero_id,
             slotType: isBan ? 'ban' : 'pick',
-            readyAt: Date.now() + (isBan ? 1350 : 550),
+            readyAt: Date.now() + (isBan ? 420 : 220),
         });
     }, [enableSfx, lastAction?.action_id, lastAction?.kind, lastAction?.slot_type, lastAction?.team, lastAction?.hero_id]);
 
@@ -904,6 +904,12 @@ export default function DraftOverlayCanvas({
             return undefined;
         }
         playedVoiceActionIdsRef.current.add(pendingVoice.actionId);
+        // If voice URL arrived way too late (e.g. downloaded on-demand >1.8s later), skip playing stale audio.
+        if (Date.now() - pendingVoice.readyAt > 1800) {
+            return undefined;
+        }
+        // Start fetching & decoding immediately during the SFX impact window so playback is instant at readyAt.
+        preloadHeroVoice(pendingVoiceUrl);
         const delayMs = Math.max(0, pendingVoice.readyAt - Date.now());
         const timerId = setTimeout(() => {
             playHeroVoice(pendingVoiceUrl);
@@ -929,18 +935,10 @@ export default function DraftOverlayCanvas({
             return undefined;
         }
         let cancelled = false;
-        const urls = ['/sfx/ban.mp3', '/sfx/pick.wav', '/sfx/countdown.wav'];
-        for (const h of heroes) {
-            if (h.voice_pick_url) urls.push(h.voice_pick_url);
-            if (h.voice_ban_url) urls.push(h.voice_ban_url);
-        }
-        const warmQueue = async () => {
-            for (let i = 0; i < urls.length; i += 8) {
-                if (cancelled) break;
-                await Promise.all(urls.slice(i, i + 8).map((u) => preloadHeroVoice(u)));
-            }
-        };
-        warmQueue();
+        // Preload only core draft SFX immediately; avoid flooding the network with 250+ hero voices at once.
+        const coreSfxUrls = ['/sfx/ban.mp3', '/sfx/pick.wav', '/sfx/countdown.wav'];
+        Promise.all(coreSfxUrls.map((u) => preloadHeroVoice(u))).catch(() => {});
+
         return () => {
             cancelled = true;
         };
@@ -977,6 +975,7 @@ export default function DraftOverlayCanvas({
     const bluePlayers = match.blue_players || [];
     const redPlayers = match.red_players || [];
     const stageMode = draft.stage_mode || 'spotlight';
+    const draftLayout = draft.draft_layout || 'classic';
     const logos = match.logos || {};
     const previousGame = match.previous_game || null;
     const eventStats = match.event_stats || {};
@@ -1060,6 +1059,282 @@ export default function DraftOverlayCanvas({
         return null;
     };
 
+    if (draftLayout === 'bottom_dock') {
+        const formatDockTimer = (sec) => {
+            const s = Math.max(0, Number(sec || 0));
+            return `0:${String(s).padStart(2, '0')}`;
+        };
+
+        const renderVerticalPickWing = (side) => {
+            const isRed = side === 'red';
+            const picks = isRed ? redPicks : bluePicks;
+            const players = isRed ? redPlayers : bluePlayers;
+            const defaultLanes = ['EXP', 'JGL', 'MID', 'GOLD', 'ROAM'];
+            const sideLanes = match.analysis_state?.[side]?.lanes || defaultLanes;
+            const slotOrder = isRed ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
+
+            return (
+                <div className="grid grid-cols-5 gap-[0.4cqw]">
+                    {slotOrder.map((idx) => {
+                        const heroId = picks[idx];
+                        const hero = heroId ? heroMap.get(Number(heroId)) : null;
+                        const artSrc = resolveArtwork(heroId) || hero?.wallpaper_url || hero?.portrait_url || null;
+                        const playerName = players[idx] || `[Player ${idx + 1}]`;
+                        const slotLane = sideLanes[idx] || defaultLanes[idx];
+                        const isTarget =
+                            !isDraftLocked &&
+                            activeTarget?.team === side &&
+                            (activeTarget?.type || activeTarget?.slot_type) === 'pick' &&
+                            Number(activeTarget?.index ?? activeTarget?.slot_index) === idx;
+                        const animNow = isSlotAnimated(side, 'pick', idx);
+
+                        return (
+                            <div
+                                key={`dock-pick-${side}-${idx}-${animNow ? lastAction?.action_id : 's'}`}
+                                className={`relative flex h-[28cqw] min-h-[215px] flex-col justify-between overflow-hidden bg-[#060D1A]/90 shadow-2xl transition-all ${
+                                    isTarget
+                                        ? 'anim-active-pick-breath border-t-2 border-t-[#FBBF24] shadow-[0_0_24px_rgba(251,191,36,0.45)]'
+                                        : isRed
+                                          ? 'border-t-2 border-t-[#F43F5E]/80'
+                                          : 'border-t-2 border-t-[#38BDF8]/80'
+                                }`}
+                            >
+                                {hero && artSrc ? (
+                                    <div
+                                        className={`${animNow ? 'anim-pick-lock-reveal' : ''} absolute inset-0 overflow-hidden`}
+                                    >
+                                        <img
+                                            src={artSrc}
+                                            alt={hero.name}
+                                            style={{ animationDelay: `${idx * 0.45}s` }}
+                                            className="anim-pick-idle-zoom h-full w-full object-cover object-top"
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-[0.4cqw] bg-gradient-to-b from-[#111C30]/85 to-[#060B14]/95">
+                                        {hero ? (
+                                            <span className="text-[clamp(14px,1.4cqw,24px)] font-extrabold text-[#64748B]/60">
+                                                {getHeroMonogram(hero.name)}
+                                            </span>
+                                        ) : (
+                                            <>
+                                                <LaneIcon
+                                                    lane={slotLane}
+                                                    color={isTarget ? '#FBBF24' : isRed ? '#FB7185' : '#38BDF8'}
+                                                    className="h-[3.2cqw] w-[3.2cqw] min-h-[28px] min-w-[28px] opacity-80"
+                                                />
+                                                <span className="text-[clamp(8px,0.72cqw,13px)] font-extrabold uppercase tracking-widest text-[#94A3B8]">
+                                                    {slotLane}
+                                                </span>
+                                            </>
+                                        )}
+                                    </div>
+                                )}
+
+                                {hero && (
+                                    <>
+                                        <div
+                                            aria-hidden="true"
+                                            className="anim-pick-ambient-aura pointer-events-none absolute inset-0 z-10"
+                                            style={{
+                                                animationDelay: `${idx * 0.5}s`,
+                                                background: isRed
+                                                    ? 'linear-gradient(180deg, rgba(244,63,94,0.14) 0%, transparent 45%, rgba(159,18,57,0.52) 100%)'
+                                                    : 'linear-gradient(180deg, rgba(56,189,248,0.14) 0%, transparent 45%, rgba(3,105,161,0.52) 100%)',
+                                            }}
+                                        />
+                                        <div
+                                            aria-hidden="true"
+                                            className="anim-pick-ambient-sheen pointer-events-none absolute inset-y-0 left-0 z-10 w-[55%]"
+                                            style={{
+                                                animationDelay: `${idx * 0.85}s`,
+                                                background: isRed
+                                                    ? 'linear-gradient(90deg, transparent 0%, rgba(251,113,133,0.18) 50%, transparent 100%)'
+                                                    : 'linear-gradient(90deg, transparent 0%, rgba(94,234,212,0.18) 50%, transparent 100%)',
+                                            }}
+                                        />
+                                    </>
+                                )}
+
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#04060D]/85 via-transparent to-[#04060D]/95"
+                                />
+
+                                {/* Top Player Name (Matches Reference) */}
+                                <div className="relative z-20 px-[0.4cqw] pt-[0.55cqw] text-center">
+                                    <div className="truncate text-[clamp(10px,0.95cqw,17px)] font-bold text-[#F8FAFC] drop-shadow">
+                                        {playerName}
+                                    </div>
+                                </div>
+
+                                {/* Bottom Hero Name & Role */}
+                                <div
+                                    className={`${animNow ? 'anim-pick-label-drop' : ''} relative z-20 px-[0.35cqw] pb-[0.65cqw] text-center`}
+                                >
+                                    <div className="truncate text-[clamp(10px,0.95cqw,18px)] font-black uppercase leading-tight text-[#FBBF24]">
+                                        {hero ? hero.name : `PICK ${idx + 1}`}
+                                    </div>
+                                    {hero?.role && (
+                                        <div className="truncate text-[clamp(8px,0.7cqw,12px)] font-bold uppercase tracking-wider text-[#CBD5E1]">
+                                            {hero.role}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            );
+        };
+
+        const renderVerticalBanWing = (side) => {
+            const isRed = side === 'red';
+            const bans = isRed ? redBans : blueBans;
+            const slotOrder = isRed ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
+
+            return (
+                <div className="grid grid-cols-5 gap-[0.4cqw]">
+                    {slotOrder.map((idx) => {
+                        const heroId = bans[idx];
+                        const hero = heroId ? heroMap.get(Number(heroId)) : null;
+                        const banArt = resolveArtwork(heroId) || hero?.wallpaper_url || hero?.portrait_url || null;
+                        const animNow = isSlotAnimated(side, 'ban', idx);
+                        const isTarget =
+                            !isDraftLocked &&
+                            activeTarget?.team === side &&
+                            (activeTarget?.type || activeTarget?.slot_type) === 'ban' &&
+                            Number(activeTarget?.index ?? activeTarget?.slot_index) === idx;
+
+                        return (
+                            <div
+                                key={`dock-ban-${side}-${idx}-${animNow ? lastAction?.action_id : 's'}`}
+                                className={`relative flex h-[4.2cqw] min-h-[38px] items-center justify-center overflow-hidden bg-[#0B101D]/90 ${
+                                    isTarget ? 'border-t-2 border-t-[#FBBF24]' : ''
+                                }`}
+                            >
+                                {hero && banArt ? (
+                                    <img
+                                        src={banArt}
+                                        alt={hero.name}
+                                        className={`${animNow ? 'anim-ban-lock-reveal' : ''} h-full w-full object-cover object-[50%_20%] grayscale contrast-115`}
+                                    />
+                                ) : (
+                                    <span className="text-[clamp(8px,0.72cqw,12px)] font-bold uppercase text-[#64748B]">
+                                        {hero ? hero.name : `BAN ${idx + 1}`}
+                                    </span>
+                                )}
+                                {hero && (
+                                    <>
+                                        <div
+                                            aria-hidden="true"
+                                            className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,transparent_47%,rgba(239,68,68,0.68)_50%,transparent_53%)]"
+                                        />
+                                        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#04060D] via-[#04060D]/80 to-transparent px-[0.25cqw] pb-[0.2cqw] pt-[0.45cqw] text-center">
+                                            <div className="truncate text-[clamp(8px,0.72cqw,13px)] font-extrabold uppercase leading-none text-[#F8FAFC]">
+                                                {hero.name}
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
+            );
+        };
+
+        return (
+            <div
+                className="relative flex aspect-video w-full min-w-[780px] flex-col justify-between overflow-hidden px-[2.4cqw] py-[1.8cqw] text-[#F8FAFC] [container-type:inline-size]"
+                style={canvasBgStyle}
+            >
+                <SwirlingCloudBg tone="teal" />
+
+                {/* Top Center Match Header (Dota 2 End-Game / Draft Reference Style) */}
+                <div className="anim-analysis-slide-down relative z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-[1.5cqw]">
+                    <div className="flex items-center justify-end gap-[0.8cqw]">
+                        <span className="truncate text-[clamp(14px,1.5cqw,28px)] font-extrabold uppercase tracking-wide text-[#93C5FD]">
+                            {match.blue_team_name}
+                        </span>
+                        <TeamCrestBadge
+                            src={logos.blue}
+                            teamName={match.blue_team_name}
+                            teamTag={match.blue_tag}
+                            side="blue"
+                            className="h-[2.6cqw] w-[2.6cqw] min-h-[26px] min-w-[26px]"
+                            textClassName="text-[clamp(10px,0.95cqw,18px)]"
+                        />
+                        <span className="tabular text-[clamp(22px,2.6cqw,48px)] font-light leading-none text-[#60A5FA]">
+                            {match.blue_series_score}
+                        </span>
+                    </div>
+
+                    <div className="flex flex-col items-center text-center">
+                        {logos.event ? (
+                            <LogoImage
+                                src={logos.event}
+                                alt={match.tournament_name}
+                                className="anim-event-logo mb-[0.3cqw] h-[5.8cqw] w-auto max-w-[20cqw] min-h-[48px]"
+                                imgClassName="h-full w-auto max-w-full object-contain"
+                            />
+                        ) : (
+                            <span className="text-[clamp(9px,0.78cqw,14px)] font-extrabold uppercase tracking-[0.2em] text-[#5EEAD4]">
+                                {match.tournament_name}
+                            </span>
+                        )}
+                        <span className="text-[clamp(9px,0.78cqw,14px)] font-extrabold uppercase tracking-[0.2em] text-[#5EEAD4]">
+                            {match.series_format} • GAME {match.game_number}
+                        </span>
+                        <span className="text-[clamp(9px,0.72cqw,13px)] font-bold uppercase tracking-[0.16em] text-[#CBD5E1]">
+                            {phaseLabel}
+                        </span>
+                        <span
+                            className={`tabular text-[clamp(16px,1.8cqw,34px)] font-black leading-tight ${
+                                isLowTimer && !isDraftLocked ? 'text-[#FBBF24]' : 'text-[#F8FAFC]'
+                            }`}
+                        >
+                            {isDraftLocked ? 'LOCKED' : formatDockTimer(timerSeconds)}
+                        </span>
+                    </div>
+
+                    <div className="flex items-center justify-start gap-[0.8cqw]">
+                        <span className="tabular text-[clamp(22px,2.6cqw,48px)] font-light leading-none text-[#F87171]">
+                            {match.red_series_score}
+                        </span>
+                        <TeamCrestBadge
+                            src={logos.red}
+                            teamName={match.red_team_name}
+                            teamTag={match.red_tag}
+                            side="red"
+                            className="h-[2.6cqw] w-[2.6cqw] min-h-[26px] min-w-[26px]"
+                            textClassName="text-[clamp(10px,0.95cqw,18px)]"
+                        />
+                        <span className="truncate text-[clamp(14px,1.5cqw,28px)] font-extrabold uppercase tracking-wide text-[#FCA5A5]">
+                            {match.red_team_name}
+                        </span>
+                    </div>
+                </div>
+
+                {/* Main 10-Column Tall Vertical Hero Lineup */}
+                <div className="anim-dock-morph-return relative z-20 my-auto flex flex-col gap-[0.75cqw]">
+                    <div className="grid grid-cols-[1fr_1.6cqw_1fr] items-stretch">
+                        {renderVerticalPickWing('blue')}
+                        <div aria-hidden="true" />
+                        {renderVerticalPickWing('red')}
+                    </div>
+
+                    {/* Aligned 5+5 Grayscale Bans Underneath */}
+                    <div className="grid grid-cols-[1fr_1.6cqw_1fr] items-stretch">
+                        {renderVerticalBanWing('blue')}
+                        <div aria-hidden="true" />
+                        {renderVerticalBanWing('red')}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div
             className="relative flex aspect-video w-full min-w-[780px] flex-col justify-between overflow-hidden px-3 pb-2.5 pt-2 text-[#F1F5F9] [container-type:inline-size]"
@@ -1086,22 +1361,22 @@ export default function DraftOverlayCanvas({
                         </span>
                     </div>
 
-                    <div className="relative z-10 flex items-center gap-2 px-3 text-center">
-                        {logos.event && (
+                    <div className="relative z-10 flex flex-col items-center justify-center px-3 text-center">
+                        {logos.event ? (
                             <LogoImage
                                 src={logos.event}
                                 alt={match.tournament_name}
-                                className="h-[1.8cqw] w-[1.8cqw] min-h-[20px] min-w-[20px] shrink-0 object-contain"
+                                className="anim-event-logo mb-1 h-[4.2cqw] w-auto max-w-[16cqw] min-h-[38px]"
+                                imgClassName="h-full w-auto max-w-full object-contain"
                                 placeholderClassName="hidden"
                             />
-                        )}
-                        <div>
+                        ) : (
                             <div className="text-[clamp(11px,0.95cqw,18px)] font-bold uppercase tracking-wider text-[#5EEAD4]">
                                 {match.tournament_name}
                             </div>
-                            <div className="text-[clamp(10px,0.82cqw,15px)] font-semibold text-[#CBD5E1]">
-                                {match.series_format} - GAME {match.game_number}
-                            </div>
+                        )}
+                        <div className="text-[clamp(10px,0.82cqw,15px)] font-semibold text-[#CBD5E1]">
+                            {match.series_format} - GAME {match.game_number}
                         </div>
                     </div>
 

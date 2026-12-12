@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wireframe Draft Analysis (Pendamping 10-Kolom / Bottom Dock)</title>
+    <style>
+        :root {
+            --bg: #050a14;
+            --blue: #38bdf8;
+            --red: #f43f5e;
+            --teal: #5eead4;
+            --gold: #fbbf24;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #03060c;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            gap: 12px;
+        }
+
+        .toolbar {
+            width: 100%;
+            max-width: 1280px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #0c1424;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .toolbar-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+        }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: rgba(94, 234, 212, 0.16);
+            border: 1px solid rgba(94, 234, 212, 0.5);
+            color: var(--teal);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            cursor: pointer;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            background: #162035;
+            color: var(--text);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .btn:hover {
+            background: #223150;
+        }
+
+        .btn.active {
+            background: #0f766e;
+            border-color: var(--teal);
+        }
+
+        .stage {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background:
+                radial-gradient(circle at 20% 25%, rgba(37, 99, 235, 0.22), transparent 50%),
+                radial-gradient(circle at 80% 25%, rgba(220, 38, 38, 0.22), transparent 50%),
+                linear-gradient(180deg, #060d1a 0%, #040812 100%);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+            container-type: inline-size;
+            padding: 1.8cqw 2.4cqw;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Header */
+        .header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 1.2cqw;
+        }
+
+        .team-head {
+            display: flex;
+            align-items: center;
+            gap: 0.8cqw;
+        }
+
+        .team-head.blue {
+            justify-content: flex-end;
+            text-align: right;
+        }
+
+        .team-head.red {
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        .team-name {
+            font-size: clamp(14px, 1.45cqw, 28px);
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .team-head.blue .team-name { color: #93c5fd; }
+        .team-head.red .team-name { color: #fca5a5; }
+
+        .identity-pill {
+            display: inline-block;
+            margin-top: 0.15cqw;
+            padding: 0.15cqw 0.55cqw;
+            border-radius: 999px;
+            font-size: clamp(7px, 0.68cqw, 12px);
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            color: var(--teal);
+        }
+
+        .rating-box {
+            padding: 0.4cqw 0.75cqw;
+            background: rgba(8, 19, 36, 0.9);
+            border-top: 2px solid var(--gold);
+            text-align: center;
+            min-width: 5cqw;
+        }
+
+        .rating-val {
+            font-size: clamp(14px, 1.5cqw, 28px);
+            font-weight: 900;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .rating-lbl {
+            font-size: clamp(7px, 0.6cqw, 10px);
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .center-title {
+            text-align: center;
+        }
+
+        .center-title .eyebrow {
+            font-size: clamp(8px, 0.72cqw, 13px);
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            color: var(--teal);
+            text-transform: uppercase;
+        }
+
+        .center-title .main {
+            font-size: clamp(13px, 1.35cqw, 24px);
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        /* IDEA 1: 10-Column Lineup + Bottom Tactical Matrix */
+        .lineup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.6cqw 1fr;
+            align-items: stretch;
+        }
+
+        .wing-cols {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.4cqw;
+        }
+
+        .hero-col {
+            position: relative;
+            height: 22.5cqw;
+            background: #081222;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: height 0.25s ease;
+        }
+
+        .hero-col.blue { border-top: 2px solid rgba(56, 189, 248, 0.85); }
+        .hero-col.red { border-top: 2px solid rgba(244, 63, 94, 0.85); }
+
+        .hero-art {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(11px, 1cqw, 18px);
+            font-weight: 900;
+            color: rgba(248, 250, 252, 0.25);
+        }
+
+        .hero-col.blue .hero-art {
+            background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.35), rgba(6, 13, 26, 0.95));
+        }
+
+        .hero-col.red .hero-art {
+            background: radial-gradient(circle at 50% 35%, rgba(244, 63, 94, 0.35), rgba(6, 13, 26, 0.95));
+        }
+
+        .col-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(4, 6, 13, 0.85) 0%, transparent 38%, rgba(4, 6, 13, 0.95) 100%);
+        }
+
+        .col-top {
+            position: relative;
+            z-index: 2;
+            padding: 0.45cqw 0.35cqw;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.25cqw;
+        }
+
+        .lane-pill {
+            padding: 1px 5px;
+            border-radius: 3px;
+            background: rgba(15, 23, 42, 0.85);
+            font-size: clamp(7px, 0.65cqw, 11px);
+            font-weight: 800;
+            color: var(--gold);
+        }
+
+        .spell-pill {
+            padding: 1px 5px;
+            border-radius: 3px;
+            background: rgba(94, 234, 212, 0.16);
+            border: 1px solid rgba(94, 234, 212, 0.45);
+            font-size: clamp(7px, 0.62cqw, 10px);
+            font-weight: 700;
+            color: var(--teal);
+        }
+
+        .col-bottom {
+            position: relative;
+            z-index: 2;
+            padding: 0.5cqw 0.35cqw;
+            text-align: center;
+        }
+
+        .col-player {
+            font-size: clamp(9px, 0.88cqw, 16px);
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .col-hero {
+            font-size: clamp(8px, 0.72cqw, 13px);
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        /* Bottom Tactical Comparison Matrix */
+        .analysis-dock {
+            display: grid;
+            grid-template-columns: 16cqw 1fr 16cqw;
+            gap: 1cqw;
+            align-items: stretch;
+        }
+
+        .side-summary {
+            background: rgba(8, 18, 34, 0.9);
+            padding: 0.8cqw 1cqw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.45cqw;
+        }
+
+        .side-summary.blue { border-top: 2px solid var(--blue); }
+        .side-summary.red { border-top: 2px solid var(--red); text-align: right; }
+
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: clamp(9px, 0.82cqw, 14px);
+            font-weight: 700;
+        }
+
+        .side-summary.red .stat-line {
+            flex-direction: row-reverse;
+        }
+
+        .stat-label { color: var(--muted); text-transform: uppercase; font-size: clamp(8px, 0.7cqw, 12px); }
+        .stat-val { color: #fff; font-weight: 900; }
+
+        .metrics-matrix {
+            background: rgba(8, 18, 34, 0.92);
+            border-top: 2px solid var(--teal);
+            padding: 0.75cqw 1.2cqw;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5cqw 1.6cqw;
+        }
+
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.22cqw;
+        }
+
+        .metric-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: clamp(8px, 0.72cqw, 13px);
+            font-weight: 800;
+        }
+
+        .metric-head .b { color: #7dd3fc; }
+        .metric-head .name { color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.08em; }
+        .metric-head .r { color: #fda4af; }
+
+        .metric-bars {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            height: 0.45cqw;
+            min-height: 5px;
+        }
+
+        .bar-track {
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .bar-fill-blue {
+            height: 100%;
+            margin-left: auto;
+            background: linear-gradient(90deg, #2563eb, #38bdf8);
+        }
+
+        .bar-fill-red {
+            height: 100%;
+            background: linear-gradient(90deg, #f43f5e, #dc2626);
+        }
+
+        /* IDEA 2: Compact Bottom Dock + Open Caster Cam Area */
+        .stage.idea-compact {
+            justify-content: flex-end;
+            gap: 1cqw;
+        }
+
+        .stage.idea-compact .cam-area {
+            display: flex;
+        }
+
+        .cam-area {
+            display: none;
+            position: absolute;
+            inset: 4.5cqw 0 42% 0;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .cam-badge {
+            padding: 0.5cqw 1.2cqw;
+            border-radius: 999px;
+            border: 1px dashed rgba(148, 163, 184, 0.4);
+            background: rgba(5, 10, 20, 0.72);
+            font-size: clamp(10px, 0.9cqw, 15px);
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        .stage.idea-compact .header {
+            position: absolute;
+            top: 1.4cqw;
+            left: 2.4cqw;
+            right: 2.4cqw;
+        }
+
+        .stage.idea-compact .hero-col {
+            height: 14cqw;
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <div class="toolbar-title">
+            <span class="badge">Wireframe Draft Analysis</span>
+            <span>Ide Tampilan Analisis Pendamping Mode 10-Kolom / Bottom Dock</span>
+        </div>
+        <div class="toolbar-actions">
+            <button type="button" class="btn active" id="btnIdea1">Ide 1: 10-Kolom Penuh + Matrix Bawah</button>
+            <button type="button" class="btn" id="btnIdea2">Ide 2: Compact Bawah + Area Caster Cam</button>
+        </div>
+    </div>
+
+    <div class="stage" id="stage">
+        <div class="cam-area">
+            <div class="cam-badge">Caster / Analyst Desk Camera Area (Transparan di OBS)</div>
+        </div>
+
+        <!-- Top Header -->
+        <div class="header">
+            <div class="team-head blue">
+                <div>
+                    <div class="team-name">ONIC Esports</div>
+                    <span class="identity-pill">SUSTAIN &amp; TEAMFIGHT</span>
+                </div>
+                <div class="rating-box">
+                    <div class="rating-val">7.6</div>
+                    <div class="rating-lbl">Rating</div>
+                </div>
+            </div>
+
+            <div class="center-title">
+                <div class="eyebrow">DRAFT ANALYSIS • GAME 1</div>
+                <div class="main">LINEUP COMPARISON</div>
+            </div>
+
+            <div class="team-head red">
+                <div class="rating-box">
+                    <div class="rating-val">5.9</div>
+                    <div class="rating-lbl">Rating</div>
+                </div>
+                <div>
+                    <div class="team-name">EVOS Glory</div>
+                    <span class="identity-pill">PICK-OFF &amp; BURST</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 10-Column Lineup (Same visual DNA as 10-Column Draft) -->
+        <div class="lineup-grid">
+            <div class="wing-cols" id="blueWing"></div>
+            <div aria-hidden="true"></div>
+            <div class="wing-cols" id="redWing"></div>
+        </div>
+
+        <!-- Bottom Tactical Metrics Matrix -->
+        <div class="analysis-dock">
+            <div class="side-summary blue">
+                <div class="stat-line"><span class="stat-label">Counter Index</span><span class="stat-val" style="color: #4ade80;">+0.9</span></div>
+                <div class="stat-line"><span class="stat-label">Total Used</span><span class="stat-val">12X</span></div>
+                <div class="stat-line"><span class="stat-label">Winrate</span><span class="stat-val" style="color: var(--teal);">58.3%</span></div>
+            </div>
+
+            <div class="metrics-matrix" id="metricsMatrix"></div>
+
+            <div class="side-summary red">
+                <div class="stat-line"><span class="stat-label">Counter Index</span><span class="stat-val" style="color: #fb7185;">-0.9</span></div>
+                <div class="stat-line"><span class="stat-label">Total Used</span><span class="stat-val">11X</span></div>
+                <div class="stat-line"><span class="stat-label">Winrate</span><span class="stat-val" style="color: #fca5a5;">45.5%</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const blueTeam = [
+            { lane: 'EXP', spell: 'Flicker', player: 'Lutpiii', hero: 'Arlott' },
+            { lane: 'JGL', spell: 'Retri', player: 'Kairi', hero: 'Hayabusa' },
+            { lane: 'MID', spell: 'Flicker', player: 'Sanz', hero: 'Valentina' },
+            { lane: 'GOLD', spell: 'Purify', player: 'CW', hero: 'Harith' },
+            { lane: 'ROAM', spell: 'Revitalize', player: 'Kiboy', hero: 'Mathilda' },
+        ];
+
+        const redTeam = [
+            { lane: 'ROAM', spell: 'Flicker', player: 'DreamS', hero: 'Tigreal' },
+            { lane: 'GOLD', spell: 'Inspire', player: 'Branz', hero: 'Moskov' },
+            { lane: 'MID', spell: 'Flicker', player: 'Clover', hero: 'Zhuxin' },
+            { lane: 'JGL', spell: 'Retri', player: 'Anavel', hero: 'Ling' },
+            { lane: 'EXP', spell: 'Vengeance', player: 'Fluffy', hero: 'Terizla' },
+        ];
+
+        const metrics = [
+            { name: 'Early / Mid', blue: 8.0, red: 8.4 },
+            { name: 'Late Game', blue: 6.4, red: 6.4 },
+            { name: 'Damage', blue: 5.2, red: 4.8 },
+            { name: 'Survivability', blue: 6.4, red: 7.6 },
+            { name: 'Control', blue: 6.0, red: 8.4 },
+            { name: 'Push', blue: 5.6, red: 4.8 },
+        ];
+
+        function renderCols(elId, list, side) {
+            document.getElementById(elId).innerHTML = list
+                .map(
+                    (p) => `
+                    <div class="hero-col ${side}">
+                        <div class="hero-art">${p.hero}</div>
+                        <div class="col-gradient"></div>
+                        <div class="col-top">
+                            <span class="lane-pill">${p.lane}</span>
+                            <span class="spell-pill">${p.spell}</span>
+                        </div>
+                        <div class="col-bottom">
+                            <div class="col-player">${p.player}</div>
+                            <div class="col-hero">${p.hero}</div>
+                        </div>
+                    </div>
+                `,
+                )
+                .join('');
+        }
+
+        function renderMetrics() {
+            document.getElementById('metricsMatrix').innerHTML = metrics
+                .map(
+                    (m) => `
+                    <div class="metric-item">
+                        <div class="metric-head">
+                            <span class="b">${m.blue.toFixed(1)}</span>
+                            <span class="name">${m.name}</span>
+                            <span class="r">${m.red.toFixed(1)}</span>
+                        </div>
+                        <div class="metric-bars">
+                            <div class="bar-track"><div class="bar-fill-blue" style="width:${m.blue * 10}%"></div></div>
+                            <div class="bar-track"><div class="bar-fill-red" style="width:${m.red * 10}%"></div></div>
+                        </div>
+                    </div>
+                `,
+                )
+                .join('');
+        }
+
+        const stage = document.getElementById('stage');
+        const btn1 = document.getElementById('btnIdea1');
+        const btn2 = document.getElementById('btnIdea2');
+
+        btn1.addEventListener('click', () => {
+            stage.classList.remove('idea-compact');
+            btn1.classList.add('active');
+            btn2.classList.remove('active');
+        });
+
+        btn2.addEventListener('click', () => {
+            stage.classList.add('idea-compact');
+            btn2.classList.add('active');
+            btn1.classList.remove('active');
+        });
+
+        renderCols('blueWing', blueTeam, 'blue');
+        renderCols('redWing', redTeam, 'red');
+        renderMetrics();
+    </script>
+</body>
+</html>

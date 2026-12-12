@@ -104,22 +104,25 @@ export default function InGameOverlayCanvas({
                     </div>
 
                     {/* Center Match Clock & Tournament Crest */}
-                    <div className="flex min-w-[11.5cqw] flex-col items-center justify-center border-x border-[#2DD4BF]/35 bg-[#081322] px-[1cqw] py-[0.28cqw]">
+                    <div className="relative z-10 flex min-w-[13cqw] flex-col items-center justify-center border-x border-[#2DD4BF]/35 bg-[#081322] px-[1.1cqw] py-[0.32cqw]">
+                        {logos.event && (
+                            <LogoImage
+                                src={logos.event}
+                                alt={match.tournament_name}
+                                className="anim-event-logo mb-[0.2cqw] h-[3.2cqw] w-auto max-w-[12cqw] min-h-[30px]"
+                                imgClassName="h-full w-auto max-w-full object-contain"
+                            />
+                        )}
                         <div className="tabular text-[clamp(11px,0.98cqw,18px)] font-extrabold leading-none tracking-wider text-[#F1F5F9]">
                             {formatClock(clockSeconds)}
                         </div>
-                        <div className="mt-[0.25cqw] flex max-w-[13cqw] items-center gap-1 rounded border border-[#D4AF37]/50 bg-[#050B14] px-2 py-[1px]">
-                            {logos.event && (
-                                <LogoImage
-                                    src={logos.event}
-                                    alt={match.tournament_name}
-                                    className="h-[1cqw] w-[1cqw] min-h-[12px] min-w-[12px]"
-                                />
-                            )}
-                            <span className="truncate text-[clamp(8px,0.72cqw,13px)] font-extrabold uppercase tracking-wider text-[#FBBF24]">
-                                {match.tournament_name}
-                            </span>
-                        </div>
+                        {!logos.event && (
+                            <div className="mt-[0.2cqw] flex max-w-[13cqw] items-center justify-center rounded border border-[#D4AF37]/50 bg-[#050B14] px-2 py-[1px]">
+                                <span className="truncate text-[clamp(8px,0.72cqw,13px)] font-extrabold uppercase tracking-wider text-[#FBBF24]">
+                                    {match.tournament_name}
+                                </span>
+                            </div>
+                        )}
                     </div>
 
                     {/* Red Team Wing (Mirrored) */}

@@ -40,6 +40,7 @@ export default function SceneTransitionStage({
     const prevActionIdRef = useRef(match.last_action?.action_id ?? null);
 
     const targetScene = allowedScenes.includes(incomingScene) ? incomingScene : displayedScene;
+    const isBottomDock = (match.draft_state?.draft_layout || 'classic') === 'bottom_dock';
 
     useEffect(() => {
         if (targetScene === displayedRef.current) {
@@ -53,7 +54,25 @@ export default function SceneTransitionStage({
             match.last_action?.kind === 'draft_locked' &&
             match.last_action?.action_id !== prevActionIdRef.current;
 
+        const isSeamlessDockMorph =
+            isBottomDock &&
+            ((displayedRef.current === 'draft' && targetScene === 'analysis') ||
+                (displayedRef.current === 'analysis' && targetScene === 'draft'));
+
         prevActionIdRef.current = match.last_action?.action_id ?? null;
+
+        if (isSeamlessDockMorph) {
+            const morphDelay = isAutoLockTransition ? 380 : 0;
+            const morphTimer = setTimeout(() => {
+                displayedRef.current = targetScene;
+                setSceneEnterDelayMs(0);
+                setSceneNonce((prev) => prev + 1);
+                setDisplayedScene(targetScene);
+            }, morphDelay);
+
+            return () => clearTimeout(morphTimer);
+        }
+
         const startDelayMs = isAutoLockTransition ? 1400 : 0;
 
         let swapTimer = null;
@@ -84,7 +103,7 @@ export default function SceneTransitionStage({
                 clearTimeout(finishTimer);
             }
         };
-    }, [targetScene, match.last_action?.action_id, match.last_action?.kind]);
+    }, [targetScene, isBottomDock, match.last_action?.action_id, match.last_action?.kind]);
 
     return (
         <div className="relative w-full overflow-hidden [container-type:inline-size]">
@@ -153,16 +172,18 @@ export default function SceneTransitionStage({
                         }}
                     >
                         <div className="anim-stinger-crest flex skew-x-[10deg] flex-col items-center gap-[0.55cqw] px-6 text-center">
-                            {match.logos?.event && (
+                            {match.logos?.event ? (
                                 <LogoImage
                                     src={match.logos.event}
                                     alt={match.tournament_name}
-                                    className="h-[4.2cqw] w-[4.2cqw] min-h-[40px] min-w-[40px]"
+                                    className="anim-event-logo h-[7cqw] w-auto max-w-[24cqw] min-h-[60px]"
+                                    imgClassName="h-full w-auto max-w-full object-contain"
                                 />
+                            ) : (
+                                <span className="rounded border border-[#5EEAD4]/60 bg-[#061826]/85 px-3 py-0.5 text-[clamp(11px,0.95cqw,18px)] font-extrabold uppercase tracking-widest text-[#5EEAD4]">
+                                    {match.tournament_name}
+                                </span>
                             )}
-                            <span className="rounded border border-[#5EEAD4]/60 bg-[#061826]/85 px-3 py-0.5 text-[clamp(11px,0.95cqw,18px)] font-extrabold uppercase tracking-widest text-[#5EEAD4]">
-                                {match.tournament_name}
-                            </span>
                             <div className="flex items-center gap-[1.1cqw] text-[clamp(22px,2.8cqw,52px)] font-extrabold uppercase tracking-wide text-[#F8FAFC]">
                                 <TeamCrestBadge
                                     src={match.logos?.blue}
