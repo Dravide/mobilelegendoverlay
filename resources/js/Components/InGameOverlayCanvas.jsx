@@ -1,15 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { playInGameEventSfx } from '../lib/draftSfx';
 import { computeMatchClock, formatClock } from '../lib/overlayHelpers';
 import LogoImage from './LogoImage';
 import TeamCrestBadge from './TeamCrestBadge';
+import VideoCaptureLayer from './VideoCaptureLayer';
 
 export default function InGameOverlayCanvas({
     match,
     backdrop = 'studio',
     transparent = false,
     onClearEvent = null,
+    enableSfx = false,
+    allowCapture = false,
+    muteCaptureAudio = false,
 }) {
     const [nowMs, setNowMs] = useState(() => Date.now());
+    const [hasCaptureStream, setHasCaptureStream] = useState(false);
 
     const ingame = match.ingame_state || {};
 
@@ -23,6 +29,18 @@ export default function InGameOverlayCanvas({
 
     const clockSeconds = computeMatchClock(ingame, nowMs);
     const activeEvent = ingame.active_event;
+    const prevEventIdRef = useRef(activeEvent?.id ?? null);
+
+    useEffect(() => {
+        if (!enableSfx || !activeEvent?.id) {
+            prevEventIdRef.current = activeEvent?.id ?? null;
+            return;
+        }
+        if (prevEventIdRef.current !== activeEvent.id) {
+            prevEventIdRef.current = activeEvent.id;
+            playInGameEventSfx(activeEvent.title);
+        }
+    }, [enableSfx, activeEvent?.id, activeEvent?.title]);
     const logos = match.logos || {};
 
     const seriesFormat = String(match.series_format || 'BO3').toUpperCase();
@@ -47,8 +65,14 @@ export default function InGameOverlayCanvas({
             className="relative aspect-video w-full min-w-[780px] overflow-hidden text-[#F8FAFC] [container-type:inline-size]"
             style={canvasBgStyle}
         >
-            {/* Safe-Area Guides Only in Arena Preview Mode */}
-            {!transparent && backdrop === 'arena' && (
+            <VideoCaptureLayer
+                enabled={allowCapture}
+                mutedOverride={muteCaptureAudio}
+                onStreamChange={setHasCaptureStream}
+            />
+
+            {/* Safe-Area Guides Only in Arena Preview Mode (Hidden when Live Capture Card is active) */}
+            {!transparent && backdrop === 'arena' && !hasCaptureStream && (
                 <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
                     <div className="absolute left-0 top-0 flex aspect-square w-[16.8%] items-center justify-center rounded-br border-2 border-dashed border-[#64748B]/70 bg-[#071628]/70 p-2 text-center text-xs font-bold text-[#CBD5E1]">
                         Area Minimap MLBB (Aman)

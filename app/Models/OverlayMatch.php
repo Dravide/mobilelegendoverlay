@@ -538,6 +538,51 @@ class OverlayMatch extends Model
             'event_stats' => $eventStats['heroes'],
             'event_games_count' => $eventStats['games'],
             'series_games' => $history->seriesSummary($this),
+            'event_schedule' => $this->eventScheduleSummary(),
         ];
+    }
+
+    /**
+     * Summary of all matches in the same tournament event for the Standby / Schedule scene.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function eventScheduleSummary(): array
+    {
+        if (! $this->tournament_event_id) {
+            return [];
+        }
+
+        $activeMatchId = $this->event?->active_match_id ?? $this->id;
+
+        return static::query()
+            ->with(['blueTeam:id,name,tag', 'redTeam:id,name,tag'])
+            ->where('tournament_event_id', $this->tournament_event_id)
+            ->orderBy('id')
+            ->get()
+            ->map(function (self $item) use ($activeMatchId): array {
+                $logos = $item->logoUrls();
+
+                return [
+                    'id' => $item->id,
+                    'slug' => $item->slug,
+                    'label' => $item->label ?? 'Match',
+                    'series_format' => $item->series_format,
+                    'game_number' => (int) $item->game_number,
+                    'status' => $item->status ?? 'live',
+                    'is_active' => (int) $item->id === (int) $activeMatchId,
+                    'is_finished' => $item->isSeriesFinished(),
+                    'blue_team_name' => $item->blue_team_name,
+                    'red_team_name' => $item->red_team_name,
+                    'blue_tag' => $item->blueTeam?->tag,
+                    'red_tag' => $item->redTeam?->tag,
+                    'blue_logo_url' => $logos['blue'],
+                    'red_logo_url' => $logos['red'],
+                    'blue_series_score' => (int) $item->blue_series_score,
+                    'red_series_score' => (int) $item->red_series_score,
+                ];
+            })
+            ->values()
+            ->all();
     }
 }

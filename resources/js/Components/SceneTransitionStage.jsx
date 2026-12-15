@@ -1,12 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
+import {
+    playAnalysisEnterSfx,
+    playInGameEnterSfx,
+    playVictoryFanfareSfx,
+    preloadSceneAudio,
+    setBacksoundVolume,
+    startSceneBacksound,
+    stopLoopingBacksound,
+    stopSceneBacksound,
+} from '../lib/draftSfx';
 import DraftAnalysisOverlayCanvas from './DraftAnalysisOverlayCanvas';
 import DraftOverlayCanvas from './DraftOverlayCanvas';
 import InGameOverlayCanvas from './InGameOverlayCanvas';
 import LogoImage from './LogoImage';
+import StandbyOverlayCanvas from './StandbyOverlayCanvas';
 import TeamCrestBadge from './TeamCrestBadge';
 import VictoryOverlayCanvas from './VictoryOverlayCanvas';
 
 const SCENE_TITLES = {
+    standby: 'PRE-MATCH SCHEDULE',
     draft: 'DRAFT PICK STAGE',
     analysis: 'LINEUP & DRAFT ANALYSIS',
     ingame: 'IN-GAME LIVE HUD',
@@ -26,6 +38,7 @@ export default function SceneTransitionStage({
     manualTarget = null,
     onClearEvent = null,
     enableSfx = true,
+    allowCapture = false,
 }) {
     const incomingScene = match.active_scene || 'draft';
     const initialScene = allowedScenes.includes(incomingScene)
@@ -38,9 +51,31 @@ export default function SceneTransitionStage({
     const [stingerState, setStingerState] = useState(null);
     const displayedRef = useRef(initialScene);
     const prevActionIdRef = useRef(match.last_action?.action_id ?? null);
+    const didMountSceneAudioRef = useRef(false);
 
     const targetScene = allowedScenes.includes(incomingScene) ? incomingScene : displayedScene;
     const isBottomDock = (match.draft_state?.draft_layout || 'classic') === 'bottom_dock';
+    const bgmVolume = match.draft_state?.bgm_volume ?? 0.25;
+
+    useEffect(() => {
+        setBacksoundVolume(bgmVolume);
+    }, [bgmVolume]);
+
+    useEffect(() => {
+        if (!enableSfx) {
+            stopSceneBacksound();
+            return undefined;
+        }
+
+        preloadSceneAudio();
+        startSceneBacksound(displayedScene);
+
+        return () => {
+            stopLoopingBacksound();
+        };
+    }, [displayedScene, enableSfx]);
+
+    useEffect(() => () => stopSceneBacksound(), []);
 
     useEffect(() => {
         if (targetScene === displayedRef.current) {
@@ -61,9 +96,27 @@ export default function SceneTransitionStage({
 
         prevActionIdRef.current = match.last_action?.action_id ?? null;
 
+        const triggerTransitionAudio = () => {
+            stopSceneBacksound();
+            if (!enableSfx) return;
+            if (targetScene === 'analysis') {
+                playAnalysisEnterSfx();
+            } else if (targetScene === 'ingame') {
+                playInGameEnterSfx();
+            } else if (targetScene === 'victory') {
+                playVictoryFanfareSfx();
+            }
+        };
+
         if (isSeamlessDockMorph) {
-            const morphDelay = isAutoLockTransition ? 380 : 0;
+            const morphDelay = isAutoLockTransition ? 10000 : 0;
+            if (!isAutoLockTransition) {
+                triggerTransitionAudio();
+            }
             const morphTimer = setTimeout(() => {
+                if (isAutoLockTransition) {
+                    triggerTransitionAudio();
+                }
                 displayedRef.current = targetScene;
                 setSceneEnterDelayMs(0);
                 setSceneNonce((prev) => prev + 1);
@@ -73,12 +126,18 @@ export default function SceneTransitionStage({
             return () => clearTimeout(morphTimer);
         }
 
-        const startDelayMs = isAutoLockTransition ? 1400 : 0;
+        const startDelayMs = isAutoLockTransition ? 10000 : 0;
+        if (!isAutoLockTransition) {
+            triggerTransitionAudio();
+        }
 
         let swapTimer = null;
         let finishTimer = null;
 
         const startTimer = setTimeout(() => {
+            if (isAutoLockTransition) {
+                triggerTransitionAudio();
+            }
             const label = SCENE_TITLES[targetScene] || 'BROADCAST STAGE';
             setStingerState({ key: `${targetScene}-${Date.now()}`, label });
 
@@ -103,11 +162,18 @@ export default function SceneTransitionStage({
                 clearTimeout(finishTimer);
             }
         };
-    }, [targetScene, isBottomDock, match.last_action?.action_id, match.last_action?.kind]);
+    }, [targetScene, isBottomDock, enableSfx, match.last_action?.action_id, match.last_action?.kind]);
 
     return (
         <div className="relative w-full overflow-hidden [container-type:inline-size]">
-            {displayedScene === 'analysis' ? (
+            {displayedScene === 'standby' ? (
+                <StandbyOverlayCanvas
+                    key={`standby-${sceneNonce}`}
+                    match={match}
+                    backdrop={backdrop}
+                    transparent={transparent}
+                />
+            ) : displayedScene === 'analysis' ? (
                 <DraftAnalysisOverlayCanvas
                     key={`analysis-${sceneNonce}`}
                     match={match}
@@ -124,6 +190,8 @@ export default function SceneTransitionStage({
                     backdrop={backdrop}
                     transparent={transparent}
                     onClearEvent={onClearEvent}
+                    enableSfx={enableSfx}
+                    allowCapture={allowCapture}
                 />
             ) : displayedScene === 'victory' ? (
                 <VictoryOverlayCanvas

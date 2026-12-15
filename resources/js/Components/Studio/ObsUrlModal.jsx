@@ -1,3 +1,4 @@
+import { openExtendScreenOverlay } from '../../lib/overlayHelpers';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
 
@@ -17,9 +18,16 @@ export default function ObsUrlModal({ open, onClose, activeEvent, overlayUrls, o
             title={`URL OBS Browser Source - ${activeEvent?.name || 'Event'}`}
             subtitle="Resolusi yang disarankan di OBS Studio: 1920 x 1080. Tambahkan ?preview=studio untuk backdrop studio."
             footer={
-                <Button variant="primary" onClick={onClose}>
-                    Selesai
-                </Button>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                    {overlayUrls?.master && (
+                        <Button onClick={() => openExtendScreenOverlay(overlayUrls.master)}>
+                            Buka di Layar ke-2 (Extend)
+                        </Button>
+                    )}
+                    <Button variant="primary" onClick={onClose}>
+                        Selesai
+                    </Button>
+                </div>
             }
         >
             {items.map((item) => (

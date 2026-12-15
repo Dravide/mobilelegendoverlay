@@ -105,3 +105,18 @@ it('updates match info and swaps team sides', function () {
         ->assertJsonPath('match.draft_state.blue_coach_name', 'Khezcute')
         ->assertJsonPath('match.draft_state.red_coach_name', 'Yeb');
 });
+
+test('switching scene to ingame starts match clock automatically', function (): void {
+    $match = OverlayMatch::firstOrCreateDefault();
+
+    $response = $this->postJson(route('matches.draft.action', $match), [
+        'action' => 'set_scene',
+        'scene' => 'ingame',
+    ])->assertOk();
+
+    $response
+        ->assertJsonPath('match.active_scene', 'ingame')
+        ->assertJsonPath('match.ingame_state.clock_running', true);
+
+    expect($response->json('match.ingame_state.clock_updated_at'))->not->toBeNull();
+});

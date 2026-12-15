@@ -181,11 +181,13 @@ class DraftController extends Controller
                     $redCoach = $draft['red_coach_name'] ?? '[COACH B]';
                     $stageMode = $draft['stage_mode'] ?? 'spotlight';
                     $draftLayout = $draft['draft_layout'] ?? 'classic';
+                    $bgmVolume = $draft['bgm_volume'] ?? 0.25;
                     $draft = OverlayMatch::defaultDraftState();
                     $draft['blue_coach_name'] = $blueCoach;
                     $draft['red_coach_name'] = $redCoach;
                     $draft['stage_mode'] = $stageMode;
                     $draft['draft_layout'] = $draftLayout;
+                    $draft['bgm_volume'] = $bgmVolume;
                     $draft['history'] = $historySnapshot;
                     $locked->active_scene = 'draft';
                     $history->forgetCurrentGame($locked);
@@ -216,8 +218,9 @@ class DraftController extends Controller
 
                 case 'complete_draft':
                     $draft['draft_locked'] = true;
-                    $draft['timer_running'] = false;
-                    $draft['timer_updated_at'] = null;
+                    $draft['timer_seconds'] = 10;
+                    $draft['timer_running'] = true;
+                    $draft['timer_updated_at'] = now()->toIso8601String();
                     $locked->active_scene = 'analysis';
 
                     $hasAnyPick = array_filter(
@@ -250,8 +253,27 @@ class DraftController extends Controller
                     $draft['draft_layout'] = (string) $validated['draft_layout'];
                     break;
 
+                case 'set_bgm_volume':
+                    $draft['bgm_volume'] = round(max(0.0, min(1.0, (float) $validated['bgm_volume'])), 2);
+                    break;
+
                 case 'set_scene':
-                    $locked->active_scene = (string) $validated['scene'];
+                    $previousScene = $locked->active_scene;
+                    $nextScene = (string) $validated['scene'];
+                    $locked->active_scene = $nextScene;
+                    if ($nextScene === 'draft' && $previousScene === 'standby' && ! ($draft['draft_locked'] ?? false)) {
+                        if (! ($draft['timer_running'] ?? false)) {
+                            $draft['timer_running'] = true;
+                            $draft['timer_updated_at'] = now()->toIso8601String();
+                        }
+                    } elseif ($nextScene === 'ingame') {
+                        $ingame = $locked->ingame_state ?? OverlayMatch::defaultInGameState();
+                        if (! ($ingame['clock_running'] ?? false)) {
+                            $ingame['clock_running'] = true;
+                            $ingame['clock_updated_at'] = now()->toIso8601String();
+                            $locked->ingame_state = $ingame;
+                        }
+                    }
                     break;
             }
 

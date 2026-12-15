@@ -956,7 +956,7 @@ export default function DraftOverlayCanvas({
     }, [activeStep]);
 
     useEffect(() => {
-        if (!draft.timer_running || isDraftLocked || timerSeconds <= 0) {
+        if (!draft.timer_running || timerSeconds <= 0) {
             stopCountdownSfx();
             prevTimerRef.current = timerSeconds;
             return;
@@ -965,7 +965,7 @@ export default function DraftOverlayCanvas({
             playTimerTickSfx(timerSeconds);
         }
         prevTimerRef.current = timerSeconds;
-    }, [timerSeconds, draft.timer_running, isDraftLocked, enableSfx]);
+    }, [timerSeconds, draft.timer_running, enableSfx]);
     const blueBans = draft.blue_bans || [null, null, null, null, null];
     const redBans = draft.red_bans || [null, null, null, null, null];
     const bluePicks = draft.blue_picks || [null, null, null, null, null];
@@ -1038,7 +1038,9 @@ export default function DraftOverlayCanvas({
     const activeActionWord = (activeTarget?.type || activeTarget?.slot_type) === 'ban' ? 'BAN' : 'PICK';
     const isLowTimer = timerSeconds <= 10;
     const phaseLabel = isDraftLocked
-        ? 'DRAFT SELESAI'
+        ? draft.timer_running && timerSeconds > 0
+            ? 'SETUP PHASE • PERSIAPAN'
+            : 'DRAFT SELESAI'
         : manualTarget
           ? `SLOT MANUAL: ${manualTarget.team.toUpperCase()} ${manualTarget.slot_type.toUpperCase()} ${manualTarget.slot_index + 1}`
           : activeTarget?.label || 'BAN 1 - BLUE SIDE';
@@ -1090,15 +1092,17 @@ export default function DraftOverlayCanvas({
 
                         return (
                             <div
-                                key={`dock-pick-${side}-${idx}-${animNow ? lastAction?.action_id : 's'}`}
-                                className={`relative flex h-[28cqw] min-h-[215px] flex-col justify-between overflow-hidden bg-[#060D1A]/90 shadow-2xl transition-all ${
+                                key={`dock-pick-${side}-${idx}`}
+                                style={{ animationDelay: `${110 + idx * 80}ms` }}
+                                className={`anim-analysis-slide-up relative flex h-[28cqw] min-h-[215px] flex-col justify-between overflow-hidden bg-[#060D1A]/90 shadow-2xl transition-all ${
                                     isTarget
-                                        ? 'anim-active-pick-breath border-t-2 border-t-[#FBBF24] shadow-[0_0_24px_rgba(251,191,36,0.45)]'
+                                        ? 'border-t-2 border-t-[#FBBF24]'
                                         : isRed
                                           ? 'border-t-2 border-t-[#F43F5E]/80'
                                           : 'border-t-2 border-t-[#38BDF8]/80'
                                 }`}
                             >
+                                {isTarget && <ActivePickSlotCanvas team={side} />}
                                 {hero && artSrc ? (
                                     <div
                                         className={`${animNow ? 'anim-pick-lock-reveal' : ''} absolute inset-0 overflow-hidden`}
@@ -1111,22 +1115,26 @@ export default function DraftOverlayCanvas({
                                         />
                                     </div>
                                 ) : (
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-[0.4cqw] bg-gradient-to-b from-[#111C30]/85 to-[#060B14]/95">
+                                    <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-[0.4cqw]">
                                         {hero ? (
                                             <span className="text-[clamp(14px,1.4cqw,24px)] font-extrabold text-[#64748B]/60">
                                                 {getHeroMonogram(hero.name)}
                                             </span>
                                         ) : (
-                                            <>
+                                            <div
+                                                className={`flex flex-col items-center gap-[0.4cqw] ${
+                                                    isTarget ? 'anim-active-pick-breath' : ''
+                                                }`}
+                                            >
                                                 <LaneIcon
                                                     lane={slotLane}
                                                     color={isTarget ? '#FBBF24' : isRed ? '#FB7185' : '#38BDF8'}
-                                                    className="h-[3.2cqw] w-[3.2cqw] min-h-[28px] min-w-[28px] opacity-80"
+                                                    className="h-[3.2cqw] w-[3.2cqw] min-h-[28px] min-w-[28px] opacity-85"
                                                 />
                                                 <span className="text-[clamp(8px,0.72cqw,13px)] font-extrabold uppercase tracking-widest text-[#94A3B8]">
                                                     {slotLane}
                                                 </span>
-                                            </>
+                                            </div>
                                         )}
                                     </div>
                                 )}
@@ -1208,11 +1216,13 @@ export default function DraftOverlayCanvas({
 
                         return (
                             <div
-                                key={`dock-ban-${side}-${idx}-${animNow ? lastAction?.action_id : 's'}`}
-                                className={`relative flex h-[4.2cqw] min-h-[38px] items-center justify-center overflow-hidden bg-[#0B101D]/90 ${
+                                key={`dock-ban-${side}-${idx}`}
+                                style={{ animationDelay: `${420 + idx * 70}ms` }}
+                                className={`anim-analysis-metric-row relative flex h-[4.2cqw] min-h-[38px] items-center justify-center overflow-hidden bg-[#0B101D]/90 ${
                                     isTarget ? 'border-t-2 border-t-[#FBBF24]' : ''
                                 }`}
                             >
+                                {isTarget && <ActivePickSlotCanvas team={side} />}
                                 {hero && banArt ? (
                                     <img
                                         src={banArt}
@@ -1220,7 +1230,11 @@ export default function DraftOverlayCanvas({
                                         className={`${animNow ? 'anim-ban-lock-reveal' : ''} h-full w-full object-cover object-[50%_20%] grayscale contrast-115`}
                                     />
                                 ) : (
-                                    <span className="text-[clamp(8px,0.72cqw,12px)] font-bold uppercase text-[#64748B]">
+                                    <span
+                                        className={`relative z-20 text-[clamp(8px,0.72cqw,12px)] font-bold uppercase ${
+                                            isTarget ? 'anim-active-pick-breath text-[#FBBF24]' : 'text-[#64748B]'
+                                        }`}
+                                    >
                                         {hero ? hero.name : `BAN ${idx + 1}`}
                                     </span>
                                 )}
@@ -1252,8 +1266,11 @@ export default function DraftOverlayCanvas({
                 <SwirlingCloudBg tone="teal" />
 
                 {/* Top Center Match Header (Dota 2 End-Game / Draft Reference Style) */}
-                <div className="anim-analysis-slide-down relative z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-[1.5cqw]">
-                    <div className="flex items-center justify-end gap-[0.8cqw]">
+                <div className="relative z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-[1.5cqw]">
+                    <div
+                        style={{ animationDelay: '60ms' }}
+                        className="anim-analysis-slide-left flex items-center justify-end gap-[0.8cqw]"
+                    >
                         <span className="truncate text-[clamp(14px,1.5cqw,28px)] font-extrabold uppercase tracking-wide text-[#93C5FD]">
                             {match.blue_team_name}
                         </span>
@@ -1270,7 +1287,7 @@ export default function DraftOverlayCanvas({
                         </span>
                     </div>
 
-                    <div className="flex flex-col items-center text-center">
+                    <div className="anim-analysis-slide-down flex flex-col items-center text-center">
                         {logos.event ? (
                             <LogoImage
                                 src={logos.event}
@@ -1291,14 +1308,23 @@ export default function DraftOverlayCanvas({
                         </span>
                         <span
                             className={`tabular text-[clamp(16px,1.8cqw,34px)] font-black leading-tight ${
-                                isLowTimer && !isDraftLocked ? 'text-[#FBBF24]' : 'text-[#F8FAFC]'
+                                (isLowTimer && !isDraftLocked) || (isDraftLocked && draft.timer_running)
+                                    ? 'text-[#FBBF24]'
+                                    : 'text-[#F8FAFC]'
                             }`}
                         >
-                            {isDraftLocked ? 'LOCKED' : formatDockTimer(timerSeconds)}
+                            {isDraftLocked
+                                ? draft.timer_running && timerSeconds > 0
+                                    ? formatDockTimer(timerSeconds)
+                                    : 'LOCKED'
+                                : formatDockTimer(timerSeconds)}
                         </span>
                     </div>
 
-                    <div className="flex items-center justify-start gap-[0.8cqw]">
+                    <div
+                        style={{ animationDelay: '60ms' }}
+                        className="anim-analysis-slide-right flex items-center justify-start gap-[0.8cqw]"
+                    >
                         <span className="tabular text-[clamp(22px,2.6cqw,48px)] font-light leading-none text-[#F87171]">
                             {match.red_series_score}
                         </span>
@@ -1317,7 +1343,7 @@ export default function DraftOverlayCanvas({
                 </div>
 
                 {/* Main 10-Column Tall Vertical Hero Lineup */}
-                <div className="anim-dock-morph-return relative z-20 my-auto flex flex-col gap-[0.75cqw]">
+                <div className="relative z-20 my-auto flex flex-col gap-[0.75cqw]">
                     <div className="grid grid-cols-[1fr_1.6cqw_1fr] items-stretch">
                         {renderVerticalPickWing('blue')}
                         <div aria-hidden="true" />

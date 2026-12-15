@@ -6,6 +6,13 @@ let activeVoiceSource = null;
 let activeSfxAudio = null;
 let activeSfxSource = null;
 let activeCountdownSource = null;
+let activeBgmAudio = null;
+let activeBgmInterval = null;
+let activeBgmScene = null;
+let currentBgmVolume = 0.25;
+let cachedManifest = null;
+let manifestLastFetchedAt = 0;
+const preloadedSceneAudio = new Map();
 const decodedVoiceBuffers = new Map();
 const pendingVoiceLoads = new Map();
 const recentPlayTimestamps = new Map();
@@ -474,5 +481,298 @@ export function playHeroVoice(url) {
         }
     } catch {
         // Ignore browser autoplay or audio decode issues during live broadcast.
+    }
+}
+
+export function setBacksoundVolume(volume) {
+    const clamped = Math.max(0, Math.min(1, Number(volume ?? 0.25)));
+    currentBgmVolume = Number.isFinite(clamped) ? clamped : 0.25;
+    if (activeBgmAudio) {
+        try {
+            activeBgmAudio.volume = currentBgmVolume;
+        } catch {
+            // Ignore audio element volume error.
+        }
+    }
+}
+
+export function stopLoopingBacksound() {
+    activeBgmScene = null;
+    if (activeBgmInterval) {
+        clearInterval(activeBgmInterval);
+        activeBgmInterval = null;
+    }
+    if (activeBgmAudio) {
+        try {
+            activeBgmAudio.pause();
+            activeBgmAudio.currentTime = 0;
+        } catch {
+            // Ignore cleanup failure.
+        }
+        activeBgmAudio = null;
+    }
+}
+
+export function stopSceneBacksound() {
+    stopLoopingBacksound();
+    stopActiveSfx();
+}
+
+function playBgmStep(scene, step) {
+    const ctx = getAudioContext();
+    if (!ctx || ctx.state !== 'running') {
+        return;
+    }
+    const now = ctx.currentTime;
+
+    if (scene === 'standby') {
+        // Pre-Match Lobby / Broadcast Schedule Bed: warm, inviting chord progression.
+        if (currentBgmVolume <= 0) return;
+        const scale = currentBgmVolume / 0.25;
+        if (step % 8 === 0) {
+            const chord = step % 16 === 0 ? [130.81, 164.81, 196.0, 246.94] : [146.83, 174.61, 220.0, 261.63];
+            chord.forEach((f, idx) => triggerBrassVoice(ctx, now + idx * 0.05, f, 2, 2.4, 0.028 * scale, 860));
+        }
+        if (step % 4 === 0) {
+            triggerSubImpact(ctx, now, 82.41, 65.41, 0.35, 0.055 * scale);
+        }
+    } else if (scene === 'draft') {
+        // Esports Draft Tension Bed: subtle rhythmic pulse + dark minor pad every 8 steps.
+        if (currentBgmVolume <= 0) return;
+        const scale = currentBgmVolume / 0.25;
+        const subFreq = step % 16 < 8 ? 65.41 : 73.42; // C2 -> D2
+        if (step % 2 === 0) {
+            triggerSubImpact(ctx, now, subFreq * 1.4, subFreq, 0.32, 0.09 * scale);
+        }
+        if (step % 8 === 0) {
+            const notes = step % 16 === 0 ? [130.81, 155.56, 196.0] : [146.83, 174.61, 220.0];
+            notes.forEach((f) => triggerBrassVoice(ctx, now, f, 0, 1.8, 0.032 * scale, 620));
+        }
+    } else if (scene === 'analysis') {
+        // Analytical Broadcast Pad: brighter, calmer suspended/major-9 shimmer.
+        if (currentBgmVolume <= 0) return;
+        const scale = currentBgmVolume / 0.25;
+        if (step % 8 === 0) {
+            const chord = step % 16 === 0 ? [146.83, 220.0, 277.18, 329.63] : [130.81, 196.0, 246.94, 293.66];
+            chord.forEach((f, idx) => triggerBrassVoice(ctx, now + idx * 0.04, f, 3, 2.2, 0.028 * scale, 950));
+        }
+        if (step % 4 === 2) {
+            triggerSubImpact(ctx, now, 220, 146.83, 0.22, 0.035 * scale);
+        }
+    }
+}
+
+function refreshSceneAudioManifest(force = false) {
+    const now = Date.now();
+    if (!force && cachedManifest && now - manifestLastFetchedAt < 8000) {
+        return Promise.resolve(cachedManifest);
+    }
+    manifestLastFetchedAt = now;
+    return fetch(`/sfx/manifest.json?v=${now}`, { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : {}))
+        .then((manifest) => {
+            if (manifest && typeof manifest === 'object') {
+                cachedManifest = manifest;
+                // Warm metadata for custom scene audio so playback starts immediately on switch.
+                Object.entries(manifest).forEach(([slotKey, file]) => {
+                    if (file && !preloadedSceneAudio.has(`${slotKey}:${file}`)) {
+                        const a = new window.Audio(`/sfx/${file}`);
+                        a.preload = 'auto';
+                        preloadedSceneAudio.set(slotKey, a);
+                        preloadedSceneAudio.set(`${slotKey}:${file}`, a);
+                    }
+                });
+            }
+            return cachedManifest || {};
+        })
+        .catch(() => cachedManifest || {});
+}
+
+export function preloadSceneAudio() {
+    if (typeof window === 'undefined') {
+        return;
+    }
+    refreshSceneAudioManifest(true);
+}
+
+function getFastSceneAudioUrl(slotKey, fallbackPath) {
+    if (cachedManifest && Object.prototype.hasOwnProperty.call(cachedManifest, slotKey)) {
+        const file = cachedManifest[slotKey];
+        return file ? `/sfx/${file}` : null;
+    }
+    return fallbackPath;
+}
+
+export function startSceneBacksound(scene) {
+    if (typeof window === 'undefined') {
+        return;
+    }
+    if (scene !== 'standby' && scene !== 'draft' && scene !== 'analysis') {
+        stopLoopingBacksound();
+        return;
+    }
+    if (activeBgmScene === scene) {
+        return;
+    }
+
+    stopLoopingBacksound();
+    activeBgmScene = scene;
+
+    const slotKey = scene === 'standby' ? 'bgm-standby' : scene === 'draft' ? 'bgm-draft' : 'bgm-analysis';
+    const fallbackUrl = `/sfx/${slotKey}.mp3`;
+    let step = 0;
+
+    const startSynthLoop = () => {
+        if (activeBgmScene !== scene) {
+            return;
+        }
+        playBgmStep(scene, step++);
+        activeBgmInterval = setInterval(() => {
+            if (activeBgmScene !== scene) {
+                stopSceneBacksound();
+                return;
+            }
+            playBgmStep(scene, step++);
+        }, 500);
+    };
+
+    const playAudioUrl = (url) => {
+        if (!url || activeBgmScene !== scene) {
+            startSynthLoop();
+            return;
+        }
+        const preloaded = preloadedSceneAudio.get(slotKey);
+        const audio = preloaded && preloaded.src.includes(url) ? preloaded : new window.Audio(url);
+        audio.currentTime = 0;
+        audio.loop = true;
+        audio.volume = currentBgmVolume;
+        activeBgmAudio = audio;
+        audio.play().catch(() => startSynthLoop());
+    };
+
+    if (cachedManifest) {
+        const fastUrl = getFastSceneAudioUrl(slotKey, fallbackUrl);
+        if (fastUrl) {
+            playAudioUrl(fastUrl);
+        } else {
+            startSynthLoop();
+        }
+        refreshSceneAudioManifest(false);
+        return;
+    }
+
+    refreshSceneAudioManifest(true).then(() => {
+        if (activeBgmScene !== scene) return;
+        const resolved = getFastSceneAudioUrl(slotKey, fallbackUrl);
+        if (resolved) {
+            playAudioUrl(resolved);
+        } else {
+            startSynthLoop();
+        }
+    });
+}
+
+function playStreamedSceneAudio(slotKey, fallbackPath, fallbackFn, volume = 0.85) {
+    stopActiveSfx();
+    const playFromUrl = (url) => {
+        if (!url) {
+            fallbackFn();
+            return;
+        }
+        const preloaded = preloadedSceneAudio.get(slotKey);
+        const audio = preloaded && preloaded.src.includes(url) ? preloaded : new window.Audio(url);
+        audio.currentTime = 0;
+        audio.volume = volume;
+        activeSfxAudio = audio;
+        audio.play().catch(() => fallbackFn());
+    };
+
+    if (cachedManifest) {
+        playFromUrl(getFastSceneAudioUrl(slotKey, fallbackPath));
+        refreshSceneAudioManifest(false);
+        return;
+    }
+
+    refreshSceneAudioManifest(true).then(() => {
+        playFromUrl(getFastSceneAudioUrl(slotKey, fallbackPath));
+    });
+}
+
+export function playAnalysisEnterSfx() {
+    if (typeof window === 'undefined' || isDuplicateTrigger('scene:analysis', 600)) {
+        return;
+    }
+    playStreamedSceneAudio('analysis', '/sfx/analysis.mp3', () => {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        triggerNoiseBurst(ctx, now, 420, 2600, 0.34, 0.14, 'bandpass');
+        [293.66, 440.0, 554.37].forEach((f, idx) => {
+            triggerBrassVoice(ctx, now + idx * 0.06, f, 0, 0.65, 0.08, 2100);
+        });
+    }, 0.8);
+}
+
+export function playInGameEnterSfx() {
+    if (typeof window === 'undefined' || isDuplicateTrigger('scene:ingame', 600)) {
+        return;
+    }
+    playStreamedSceneAudio('ingame', '/sfx/ingame.mp3', () => {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        triggerSubImpact(ctx, now, 110, 36, 0.45, 0.42);
+        triggerNoiseBurst(ctx, now, 1800, 320, 0.35, 0.18, 'bandpass');
+        triggerBrassVoice(ctx, now + 0.04, 146.83, -5, 0.75, 0.16, 1900);
+        triggerBrassVoice(ctx, now + 0.04, 220.0, 5, 0.75, 0.14, 2100);
+    }, 0.85);
+}
+
+export function playVictoryFanfareSfx() {
+    if (typeof window === 'undefined' || isDuplicateTrigger('scene:victory', 900)) {
+        return;
+    }
+    playStreamedSceneAudio('victory', '/sfx/victory.mp3', () => {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        triggerSubImpact(ctx, now, 130, 42, 0.55, 0.48);
+        triggerNoiseBurst(ctx, now + 0.08, 3200, 900, 0.48, 0.16, 'highpass');
+        // Triumphant brass fanfare: C4 -> G4 -> C5 -> E5
+        const notes = [
+            { f: 261.63, t: 0.0, d: 0.35 },
+            { f: 392.0, t: 0.14, d: 0.35 },
+            { f: 523.25, t: 0.28, d: 0.85 },
+            { f: 659.25, t: 0.28, d: 0.95 },
+        ];
+        notes.forEach((n) => {
+            triggerBrassVoice(ctx, now + n.t, n.f, -4, n.d, 0.15, 2800);
+            triggerBrassVoice(ctx, now + n.t, n.f, 4, n.d, 0.14, 2800);
+        });
+    }, 0.9);
+}
+
+export function playInGameEventSfx(title = '') {
+    if (typeof window === 'undefined' || isDuplicateTrigger(`ig-event:${title}`, 700)) {
+        return;
+    }
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const upper = String(title).toUpperCase();
+
+    if (upper.includes('LORD') || upper.includes('TURTLE')) {
+        triggerSubImpact(ctx, now, 95, 32, 0.65, 0.5);
+        triggerBrassVoice(ctx, now + 0.05, 110.0, -6, 0.85, 0.18, 1500);
+        triggerBrassVoice(ctx, now + 0.05, 164.81, 6, 0.85, 0.14, 1700);
+    } else if (upper.includes('WIPE')) {
+        triggerNoiseBurst(ctx, now, 2200, 180, 0.55, 0.24, 'lowpass');
+        triggerSubImpact(ctx, now, 120, 34, 0.55, 0.44);
+    } else {
+        // First Blood / Maniac / Savage
+        triggerSubImpact(ctx, now, 150, 44, 0.36, 0.44);
+        triggerNoiseBurst(ctx, now, 2800, 700, 0.28, 0.22, 'bandpass');
+        triggerBrassVoice(ctx, now + 0.04, 329.63, 0, 0.48, 0.16, 2600);
+        triggerBrassVoice(ctx, now + 0.12, 440.0, 0, 0.55, 0.15, 2800);
     }
 }

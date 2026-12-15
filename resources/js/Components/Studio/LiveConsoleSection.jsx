@@ -4,6 +4,7 @@ import {
     BATTLE_SPELLS,
     getPreviousStatusMeta,
     HERO_ROLES,
+    openExtendScreenOverlay,
 } from '../../lib/overlayHelpers';
 import BattleSpellIcon from '../BattleSpellIcon';
 import DraftAnalysisOverlayCanvas from '../DraftAnalysisOverlayCanvas';
@@ -12,7 +13,13 @@ import HeroAvatar from '../HeroAvatar';
 import InGameOverlayCanvas from '../InGameOverlayCanvas';
 import LaneIcon from '../LaneIcon';
 import LogoImage from '../LogoImage';
+import StandbyOverlayCanvas from '../StandbyOverlayCanvas';
 import VictoryOverlayCanvas from '../VictoryOverlayCanvas';
+import {
+    listAllCaptureDevices,
+    readCaptureSettings,
+    writeCaptureSettings,
+} from '../VideoCaptureLayer';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
@@ -71,6 +78,15 @@ export default function LiveConsoleSection({
         return init;
     });
     const [fetchingMatchGame, setFetchingMatchGame] = useState(null);
+    const [captureDevices, setCaptureDevices] = useState([]);
+    const [captureAudioDevices, setCaptureAudioDevices] = useState([]);
+    const [captureSettings, setCaptureSettings] = useState(() => readCaptureSettings());
+
+    const handleRefreshCaptureDevices = async () => {
+        const { videoDevices, audioDevices } = await listAllCaptureDevices();
+        setCaptureDevices(videoDevices);
+        setCaptureAudioDevices(audioDevices);
+    };
 
     const seriesGamesMap = useMemo(() => {
         const map = new Map();
@@ -104,6 +120,7 @@ export default function LiveConsoleSection({
     };
 
     const draft = match.draft_state || {};
+    const bgmVolumePct = Math.round(Number(draft.bgm_volume ?? 0.25) * 100);
     const ingame = match.ingame_state || {};
     const activeStep = Math.max(0, Math.min(draftSequence.length - 1, Number(draft.active_step ?? 0)));
     const isDraftLocked = Boolean(draft.draft_locked);
@@ -261,6 +278,46 @@ export default function LiveConsoleSection({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs">
+                            <button
+                                type="button"
+                                title={bgmVolumePct === 0 ? 'Unmute Backsound' : 'Mute Backsound'}
+                                onClick={() =>
+                                    onDraftAction(
+                                        { action: 'set_bgm_volume', bgm_volume: bgmVolumePct === 0 ? 0.25 : 0 },
+                                        bgmVolumePct === 0 ? 'Backsound diaktifkan.' : 'Backsound di-mute.',
+                                    )
+                                }
+                                className="cursor-pointer font-bold text-[var(--text-muted)] hover:text-[var(--text)]"
+                            >
+                                {bgmVolumePct === 0 ? 'BGM MUTE' : 'BGM'}
+                            </button>
+                            <input
+                                type="range"
+                                min={0}
+                                max={100}
+                                step={5}
+                                value={bgmVolumePct}
+                                onChange={(e) =>
+                                    onDraftAction({
+                                        action: 'set_bgm_volume',
+                                        bgm_volume: Number(e.target.value) / 100,
+                                    })
+                                }
+                                className="h-1.5 w-20 cursor-pointer accent-[var(--gold)]"
+                                aria-label="Volume Backsound"
+                            />
+                            <span className="tabular w-8 text-right text-[11px] font-semibold text-[var(--text-muted)]">
+                                {bgmVolumePct}%
+                            </span>
+                        </div>
+                        <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() => openExtendScreenOverlay(`/overlay/${match.slug}?preview=arena&extend=1`)}
+                        >
+                            Extend Layar ke-2
+                        </Button>
                         <Button size="sm" onClick={onSwapSides}>
                             Tukar Side
                         </Button>
@@ -281,13 +338,15 @@ export default function LiveConsoleSection({
                         <div className="flex items-center gap-2">
                             <CardTitle className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
                                 Preview Live OBS (
-                                {scene === 'draft'
-                                    ? 'Draft Pick'
-                                    : scene === 'analysis'
-                                      ? 'Draft Analysis'
-                                      : scene === 'victory'
-                                        ? 'Victory'
-                                        : 'In-Game HUD'}
+                                {scene === 'standby'
+                                    ? 'Jadwal / Standby'
+                                    : scene === 'draft'
+                                      ? 'Draft Pick'
+                                      : scene === 'analysis'
+                                        ? 'Draft Analysis'
+                                        : scene === 'victory'
+                                          ? 'Victory'
+                                          : 'In-Game HUD'}
                                 )
                             </CardTitle>
                         </div>
@@ -306,6 +365,9 @@ export default function LiveConsoleSection({
                     </CardHeader>
                     <CardContent className="p-2.5">
                         <div className="overflow-x-auto rounded-md border border-[var(--border-subtle)] bg-black/40">
+                            {scene === 'standby' && (
+                                <StandbyOverlayCanvas match={match} backdrop={backdrop} />
+                            )}
                             {scene === 'draft' && (
                                 <DraftOverlayCanvas
                                     match={match}
@@ -315,6 +377,7 @@ export default function LiveConsoleSection({
                                     statsMap={statsMap}
                                     backdrop={backdrop}
                                     manualTarget={manualTarget}
+                                    enableSfx={false}
                                 />
                             )}
                             {scene === 'analysis' && (
@@ -326,7 +389,14 @@ export default function LiveConsoleSection({
                                 />
                             )}
                             {scene === 'ingame' && (
-                                <InGameOverlayCanvas match={match} heroes={heroes} backdrop={backdrop} />
+                                <InGameOverlayCanvas
+                                    match={match}
+                                    heroes={heroes}
+                                    backdrop={backdrop}
+                                    enableSfx={false}
+                                    allowCapture={true}
+                                    muteCaptureAudio={true}
+                                />
                             )}
                             {scene === 'victory' && (
                                 <VictoryOverlayCanvas
@@ -344,6 +414,12 @@ export default function LiveConsoleSection({
             {/* Scene Switcher Tabs */}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <TabsList label="Scene OBS Overlay">
+                    <TabsTrigger
+                        active={scene === 'standby'}
+                        onClick={() => handleSceneSwitch('standby', 'OBS beralih ke scene Jadwal / Standby.')}
+                    >
+                        Jadwal / Standby
+                    </TabsTrigger>
                     <TabsTrigger
                         active={scene === 'draft'}
                         onClick={() => handleSceneSwitch('draft', 'OBS beralih ke scene Draft Pick.')}
@@ -373,6 +449,30 @@ export default function LiveConsoleSection({
                     Roster &amp; logo otomatis diambil dari tim terdaftar. Klik Ganti Sub jika ada pemain pengganti.
                 </span>
             </div>
+
+            {/* SCENE 0: STANDBY / SCHEDULE */}
+            {scene === 'standby' && (
+                <Card>
+                    <CardHeader>
+                        <div>
+                            <CardTitle>Scene Jadwal &amp; Standby Aktif di OBS</CardTitle>
+                            <CardDescription>
+                                Menampilkan logo event, pertandingan yang sedang berlangsung ({match.blue_team_name} vs{' '}
+                                {match.red_team_name}), serta daftar jadwal &amp; hasil sementara event.
+                            </CardDescription>
+                        </div>
+                        <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() =>
+                                handleSceneSwitch('draft', `OBS masuk ke Draft Pick Game ${match.game_number}.`)
+                            }
+                        >
+                            Mulai Draft Pick →
+                        </Button>
+                    </CardHeader>
+                </Card>
+            )}
 
             {/* SCENE 1: DRAFT PICK */}
             {scene === 'draft' && (
@@ -1005,6 +1105,76 @@ export default function LiveConsoleSection({
             {/* SCENE 3: IN-GAME HUD */}
             {scene === 'ingame' && (
                 <div className="flex flex-col gap-4">
+                    <Card>
+                        <CardHeader>
+                            <div>
+                                <CardTitle>Video Capture HP / Capture Card (Tanpa OBS)</CardTitle>
+                                <CardDescription>
+                                    Pilih USB Capture Card / Kamera HP agar tampil penuh di belakang In-Game HUD (tersinkron ke Extend Layar ke-2).
+                                </CardDescription>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Button size="sm" onClick={handleRefreshCaptureDevices}>
+                                    Scan Capture Card
+                                </Button>
+                                <Select
+                                    small
+                                    value={captureSettings.deviceId}
+                                    onChange={(e) => {
+                                        const nextId = e.target.value;
+                                        writeCaptureSettings(nextId, captureSettings.audioEnabled);
+                                        setCaptureSettings(readCaptureSettings());
+                                    }}
+                                    className="min-w-[220px]"
+                                >
+                                    <option value="">Capture Card: Nonaktif</option>
+                                    {captureDevices.map((d, idx) => (
+                                        <option key={d.deviceId || idx} value={d.deviceId}>
+                                            {d.label || `Video Capture ${idx + 1}`}
+                                        </option>
+                                    ))}
+                                </Select>
+                                {captureSettings.deviceId && (
+                                    <>
+                                        <Select
+                                            small
+                                            value={captureSettings.audioDeviceId}
+                                            onChange={(e) => {
+                                                writeCaptureSettings(
+                                                    captureSettings.deviceId,
+                                                    captureSettings.audioEnabled,
+                                                    e.target.value,
+                                                );
+                                                setCaptureSettings(readCaptureSettings());
+                                            }}
+                                            className="min-w-[200px]"
+                                        >
+                                            <option value="">Audio: Otomatis (Ikuti Capture)</option>
+                                            {captureAudioDevices.map((d, idx) => (
+                                                <option key={d.deviceId || idx} value={d.deviceId}>
+                                                    {d.label || `Audio Input ${idx + 1}`}
+                                                </option>
+                                            ))}
+                                        </Select>
+                                        <Button
+                                            size="sm"
+                                            variant={captureSettings.audioEnabled ? 'primary' : 'default'}
+                                            onClick={() => {
+                                                writeCaptureSettings(
+                                                    captureSettings.deviceId,
+                                                    !captureSettings.audioEnabled,
+                                                );
+                                                setCaptureSettings(readCaptureSettings());
+                                            }}
+                                        >
+                                            {captureSettings.audioEnabled ? 'Audio Game: ON' : 'Audio Game: MUTE'}
+                                        </Button>
+                                    </>
+                                )}
+                            </div>
+                        </CardHeader>
+                    </Card>
+
                     <Card>
                         <CardHeader>
                             <div>

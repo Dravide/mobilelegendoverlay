@@ -267,3 +267,46 @@ export function getPreviousStatusMeta(status) {
             };
     }
 }
+
+/**
+ * Open the broadcast overlay in a dedicated popup positioned on an extended monitor (or fallback offset).
+ */
+export async function openExtendScreenOverlay(rawUrl) {
+    if (typeof window === 'undefined' || !rawUrl) {
+        return null;
+    }
+
+    const url = new URL(rawUrl, window.location.origin);
+    if (!url.searchParams.has('preview')) {
+        url.searchParams.set('preview', 'arena');
+    }
+    url.searchParams.set('extend', '1');
+
+    let left = window.screen?.availWidth || 1920;
+    let top = 0;
+    let width = window.screen?.availWidth || 1920;
+    let height = window.screen?.availHeight || 1080;
+
+    try {
+        if (typeof window.getScreenDetails === 'function') {
+            const details = await window.getScreenDetails();
+            const screens = details?.screens || [];
+            const secondary = screens.find((s) => !s.isPrimary) || screens[1] || screens[0];
+            if (secondary) {
+                left = secondary.availLeft ?? left;
+                top = secondary.availTop ?? 0;
+                width = secondary.availWidth ?? width;
+                height = secondary.availHeight ?? height;
+            }
+        }
+    } catch {
+        // Permission denied or unsupported; use secondary display offset fallback.
+    }
+
+    const features = `popup=yes,menubar=no,toolbar=no,location=no,status=no,left=${left},top=${top},width=${width},height=${height}`;
+    const win = window.open(url.toString(), 'mlbb_extend_overlay', features);
+    if (win) {
+        win.focus();
+    }
+    return win;
+}

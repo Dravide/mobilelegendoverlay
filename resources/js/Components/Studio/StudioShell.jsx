@@ -10,6 +10,7 @@ const NAV_TITLES = {
     teams: 'Tim & Daftar Pemain',
     matches: 'Jadwal Match',
     stats: 'Statistik Event',
+    audio: 'Audio & Backsound',
     live: 'Live Control Panel',
 };
 
@@ -164,6 +165,18 @@ export default function StudioShell({
                                 }`}
                             >
                                 <span>Statistik Event</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => handleNav('audio')}
+                                aria-current={currentView === 'audio' ? 'page' : undefined}
+                                className={`flex w-full items-center justify-between rounded-md border px-2.5 py-2 text-left text-[13px] transition-colors ${
+                                    currentView === 'audio'
+                                        ? 'border-[var(--border)] bg-[var(--surface-2)] font-semibold text-[var(--text)]'
+                                        : 'border-transparent font-medium text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
+                                }`}
+                            >
+                                <span>Audio &amp; Backsound</span>
                             </button>
                         </div>
                     </div>

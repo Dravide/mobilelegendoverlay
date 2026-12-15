@@ -1,6 +1,7 @@
 import { Head, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import CreateMatchModal from '../../Components/Studio/CreateMatchModal';
+import AudioSection from '../../Components/Studio/AudioSection';
 import EventModal from '../../Components/Studio/EventModal';
 import EventsSection from '../../Components/Studio/EventsSection';
 import EventStatsSection from '../../Components/Studio/EventStatsSection';
@@ -248,6 +249,50 @@ export default function Index({
             const payload = await apiRequest(`/studio/events/${evt.id}`, 'DELETE');
             applyStudioPayload(payload);
             pushToast(`Event ${evt.name} dihapus.`);
+        } catch (err) {
+            pushToast(err.message, 'error');
+        }
+    };
+
+    const [audioSlots, setAudioSlots] = useState([]);
+    const [loadingAudio, setLoadingAudio] = useState(false);
+
+    useEffect(() => {
+        if (currentView !== 'audio' || audioSlots.length > 0) {
+            return;
+        }
+        setLoadingAudio(true);
+        apiRequest('/studio/audio', 'GET')
+            .then((data) => {
+                if (Array.isArray(data?.slots)) {
+                    setAudioSlots(data.slots);
+                }
+            })
+            .catch(() => {})
+            .finally(() => setLoadingAudio(false));
+    }, [currentView, audioSlots.length]);
+
+    const handleUploadAudioSlot = async (slotKey, file) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        try {
+            const data = await apiUpload(`/studio/audio/${slotKey}`, formData);
+            if (Array.isArray(data?.slots)) {
+                setAudioSlots(data.slots);
+            }
+            pushToast('File audio berhasil diupload.');
+        } catch (err) {
+            pushToast(err.message, 'error');
+        }
+    };
+
+    const handleDeleteAudioSlot = async (slotKey) => {
+        try {
+            const data = await apiRequest(`/studio/audio/${slotKey}`, 'DELETE');
+            if (Array.isArray(data?.slots)) {
+                setAudioSlots(data.slots);
+            }
+            pushToast('File audio custom dihapus (kembali ke synth bawaan).');
         } catch (err) {
             pushToast(err.message, 'error');
         }
@@ -725,6 +770,15 @@ export default function Index({
                         heroes={heroes}
                         eventStats={{ ...(allEventStats || {}), ...(match.event_stats || {}) }}
                         eventGamesCount={match.event_games_count ?? studio?.eventGamesCount ?? 0}
+                    />
+                )}
+
+                {currentView === 'audio' && (
+                    <AudioSection
+                        slots={audioSlots}
+                        loading={loadingAudio}
+                        onUploadSlot={handleUploadAudioSlot}
+                        onDeleteSlot={handleDeleteAudioSlot}
                     />
                 )}
 

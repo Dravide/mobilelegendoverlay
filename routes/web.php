@@ -12,6 +12,7 @@ use App\Http\Controllers\MatchResultController;
 use App\Http\Controllers\OverlayController;
 use App\Http\Controllers\OverlayStateController;
 use App\Http\Controllers\PanelController;
+use App\Http\Controllers\SceneAudioController;
 use App\Http\Controllers\StudioEventController;
 use App\Http\Controllers\StudioMatchController;
 use App\Http\Controllers\StudioTeamController;
@@ -81,4 +82,8 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/heroes/sync', [HeroSyncController::class, 'store'])->name('heroes.sync');
     Route::post('/heroes/{hero}/artwork', [HeroSyncController::class, 'artwork'])->name('heroes.artwork');
     Route::post('/heroes/{hero}/voice', [HeroSyncController::class, 'voice'])->name('heroes.voice');
+
+    Route::get('/studio/audio', [SceneAudioController::class, 'index'])->name('studio.audio.index');
+    Route::post('/studio/audio/{slot}', [SceneAudioController::class, 'store'])->name('studio.audio.store');
+    Route::delete('/studio/audio/{slot}', [SceneAudioController::class, 'destroy'])->name('studio.audio.destroy');
 });

@@ -1,6 +1,12 @@
 import { Head } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import SceneTransitionStage from '../../Components/SceneTransitionStage';
+import {
+    listAllCaptureDevices,
+    readCaptureSettings,
+    writeCaptureSettings,
+} from '../../Components/VideoCaptureLayer';
+import { unlockDraftAudio } from '../../lib/draftSfx';
 import { subscribeOverlayChannel } from '../../lib/overlayHelpers';
 
 export default function Master({
@@ -22,8 +28,59 @@ export default function Master({
         typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('preview') : null;
     const isMuted =
         typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mute') === '1';
+    const isExtendMode =
+        typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('extend') === '1';
+    const [isFullscreen, setIsFullscreen] = useState(false);
+    const [captureDevices, setCaptureDevices] = useState([]);
+    const [captureAudioDevices, setCaptureAudioDevices] = useState([]);
+    const [captureSettings, setCaptureSettings] = useState(() => readCaptureSettings());
     const isTransparent = !previewParam || previewParam === 'transparent';
     const backdrop = previewParam === 'chroma' ? 'chroma' : previewParam === 'arena' ? 'arena' : 'studio';
+
+    useEffect(() => {
+        if (!isExtendMode) {
+            return undefined;
+        }
+        listAllCaptureDevices().then(({ videoDevices, audioDevices }) => {
+            setCaptureDevices(videoDevices);
+            setCaptureAudioDevices(audioDevices);
+        });
+        const sync = () => setCaptureSettings(readCaptureSettings());
+        window.addEventListener('mlbb:capture-settings-changed', sync);
+        return () => window.removeEventListener('mlbb:capture-settings-changed', sync);
+    }, [isExtendMode]);
+
+    useEffect(() => {
+        if (!isExtendMode || typeof document === 'undefined') {
+            return undefined;
+        }
+        const handleFsChange = () => {
+            setIsFullscreen(Boolean(document.fullscreenElement));
+        };
+        const handleKeyDown = (e) => {
+            if (e.key === 'f' || e.key === 'F') {
+                if (document.fullscreenElement) {
+                    document.exitFullscreen().catch(() => {});
+                } else {
+                    unlockDraftAudio();
+                    document.documentElement.requestFullscreen().catch(() => {});
+                }
+            }
+        };
+        document.addEventListener('fullscreenchange', handleFsChange);
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('fullscreenchange', handleFsChange);
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isExtendMode]);
+
+    const enterExtendFullscreen = () => {
+        unlockDraftAudio();
+        if (typeof document !== 'undefined' && !document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+        }
+    };
 
     useEffect(() => {
         if (isTransparent) {
@@ -143,7 +200,75 @@ export default function Master({
     return (
         <>
             <Head title={`OBS Master Overlay - ${match.tournament_name}`} />
-            <main className="flex min-h-screen w-full items-center justify-center">
+            <main
+                onDoubleClick={isExtendMode ? enterExtendFullscreen : undefined}
+                className={`relative flex min-h-screen w-full items-center justify-center ${
+                    isTransparent ? '' : 'bg-[#040B18]'
+                }`}
+            >
+                {isExtendMode && !isFullscreen && (
+                    <div className="fixed right-4 top-4 z-50 flex flex-wrap items-center gap-2 rounded-full border border-[#5EEAD4]/60 bg-[#061826]/92 px-3 py-1.5 text-xs shadow-2xl backdrop-blur">
+                        <select
+                            value={captureSettings.deviceId}
+                            onChange={(e) => {
+                                const nextId = e.target.value;
+                                writeCaptureSettings(nextId, captureSettings.audioEnabled);
+                            }}
+                            aria-label="Pilih Video Capture Card"
+                            className="max-w-[200px] cursor-pointer rounded-full border border-white/20 bg-[#0A2236] px-2.5 py-1 text-xs font-semibold text-[#F8FAFC]"
+                        >
+                            <option value="">Capture Card: Mati</option>
+                            {captureDevices.map((d, i) => (
+                                <option key={d.deviceId || i} value={d.deviceId}>
+                                    {d.label || `Kamera / Capture ${i + 1}`}
+                                </option>
+                            ))}
+                        </select>
+                        {captureSettings.deviceId && (
+                            <>
+                                <select
+                                    value={captureSettings.audioDeviceId}
+                                    onChange={(e) => {
+                                        writeCaptureSettings(
+                                            captureSettings.deviceId,
+                                            captureSettings.audioEnabled,
+                                            e.target.value,
+                                        );
+                                    }}
+                                    aria-label="Pilih Audio Capture Card"
+                                    className="max-w-[200px] cursor-pointer rounded-full border border-white/20 bg-[#0A2236] px-2.5 py-1 text-xs font-semibold text-[#F8FAFC]"
+                                >
+                                    <option value="">Audio: Otomatis (Capture)</option>
+                                    {captureAudioDevices.map((d, i) => (
+                                        <option key={d.deviceId || i} value={d.deviceId}>
+                                            {d.label || `Audio Input ${i + 1}`}
+                                        </option>
+                                    ))}
+                                </select>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        writeCaptureSettings(captureSettings.deviceId, !captureSettings.audioEnabled)
+                                    }
+                                    className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-bold ${
+                                        captureSettings.audioEnabled
+                                            ? 'border-[#4ADE80]/60 bg-[#16A34A]/30 text-[#86EFAC]'
+                                            : 'border-white/20 bg-white/5 text-[#94A3B8]'
+                                    }`}
+                                >
+                                    {captureSettings.audioEnabled ? 'Audio Game: ON' : 'Audio Game: MUTE'}
+                                </button>
+                            </>
+                        )}
+                        <button
+                            type="button"
+                            onClick={enterExtendFullscreen}
+                            className="cursor-pointer rounded-full bg-[#0E7490] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#0891B2]"
+                        >
+                            Fullscreen &amp; Audio (F)
+                        </button>
+                    </div>
+                )}
                 <div className="w-full max-w-[1920px]">
                     <SceneTransitionStage
                         match={match}
@@ -154,8 +279,9 @@ export default function Master({
                         voiceMap={voiceMap}
                         backdrop={backdrop}
                         transparent={isTransparent}
-                        allowedScenes={['draft', 'analysis', 'ingame', 'victory']}
+                        allowedScenes={['standby', 'draft', 'analysis', 'ingame', 'victory']}
                         enableSfx={!isMuted}
+                        allowCapture={isExtendMode || !isTransparent}
                     />
                 </div>
             </main>

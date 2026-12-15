@@ -133,6 +133,7 @@ class GameFlowController extends Controller
         $freshDraft['red_coach_name'] = $currentDraft['red_coach_name'] ?? '[COACH B]';
         $freshDraft['stage_mode'] = $currentDraft['stage_mode'] ?? 'spotlight';
         $freshDraft['draft_layout'] = $currentDraft['draft_layout'] ?? 'classic';
+        $freshDraft['bgm_volume'] = $currentDraft['bgm_volume'] ?? 0.25;
         $freshDraft['auto_advance'] = (bool) ($currentDraft['auto_advance'] ?? true);
 
         $locked->draft_state = $freshDraft;

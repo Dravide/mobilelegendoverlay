@@ -344,7 +344,8 @@ export default function DraftAnalysisOverlayCanvas({
                         return (
                             <div
                                 key={`dock-ana-${side}-${idx}`}
-                                className={`relative flex h-[22cqw] min-h-[175px] flex-col justify-between overflow-hidden bg-[#060D1A]/90 shadow-2xl ${
+                                style={{ animationDelay: `${110 + idx * 80}ms` }}
+                                className={`anim-analysis-slide-up relative flex h-[22cqw] min-h-[175px] flex-col justify-between overflow-hidden bg-[#060D1A]/90 shadow-2xl ${
                                     isRed ? 'border-t-2 border-t-[#F43F5E]/80' : 'border-t-2 border-t-[#38BDF8]/80'
                                 }`}
                             >
@@ -425,12 +426,15 @@ export default function DraftAnalysisOverlayCanvas({
             >
                 {/* Header matching 10-Column Draft Pick */}
                 <div className="relative z-20 grid grid-cols-[1fr_auto_1fr] items-center gap-[1.2cqw]">
-                    <div className="flex items-center justify-end gap-[0.8cqw] text-right">
+                    <div
+                        style={{ animationDelay: '60ms' }}
+                        className="anim-analysis-slide-left flex items-center justify-end gap-[0.8cqw] text-right"
+                    >
                         <div>
                             <div className="truncate text-[clamp(14px,1.45cqw,28px)] font-black uppercase text-[#93C5FD]">
                                 {match.blue_team_name}
                             </div>
-                            <span className="anim-analysis-slide-left inline-block rounded-full border border-white/15 bg-[#0A1628]/85 px-2.5 py-[1px] text-[clamp(8px,0.68cqw,12px)] font-extrabold uppercase tracking-wider text-[#5EEAD4]">
+                            <span className="inline-block rounded-full border border-white/15 bg-[#0A1628]/85 px-2.5 py-[1px] text-[clamp(8px,0.68cqw,12px)] font-extrabold uppercase tracking-wider text-[#5EEAD4]">
                                 {blueAnalysis.draft_identity}
                             </span>
                         </div>
@@ -442,7 +446,7 @@ export default function DraftAnalysisOverlayCanvas({
                             className="h-[2.6cqw] w-[2.6cqw] min-h-[26px] min-w-[26px]"
                             textClassName="text-[clamp(10px,0.95cqw,18px)]"
                         />
-                        <div className="anim-analysis-slide-down border-t-2 border-t-[#FBBF24] bg-[#081324]/90 px-[0.75cqw] py-[0.35cqw] text-center">
+                        <div className="border-t-2 border-t-[#FBBF24] bg-[#081324]/90 px-[0.75cqw] py-[0.35cqw] text-center">
                             <div className="tabular text-[clamp(14px,1.5cqw,28px)] font-black leading-none text-[#FBBF24]">
                                 <AnimatedNumber value={blueAnalysis.lineup_rating} decimals={1} delayMs={enterDelayMs} />
                             </div>
@@ -450,7 +454,7 @@ export default function DraftAnalysisOverlayCanvas({
                         </div>
                     </div>
 
-                    <div className="flex flex-col items-center text-center">
+                    <div className="anim-analysis-slide-down flex flex-col items-center text-center">
                         {logos.event && (
                             <LogoImage
                                 src={logos.event}
@@ -467,8 +471,11 @@ export default function DraftAnalysisOverlayCanvas({
                         </span>
                     </div>
 
-                    <div className="flex items-center justify-start gap-[0.8cqw] text-left">
-                        <div className="anim-analysis-slide-down border-t-2 border-t-[#FBBF24] bg-[#081324]/90 px-[0.75cqw] py-[0.35cqw] text-center">
+                    <div
+                        style={{ animationDelay: '60ms' }}
+                        className="anim-analysis-slide-right flex items-center justify-start gap-[0.8cqw] text-left"
+                    >
+                        <div className="border-t-2 border-t-[#FBBF24] bg-[#081324]/90 px-[0.75cqw] py-[0.35cqw] text-center">
                             <div className="tabular text-[clamp(14px,1.5cqw,28px)] font-black leading-none text-[#FBBF24]">
                                 <AnimatedNumber value={redAnalysis.lineup_rating} decimals={1} delayMs={enterDelayMs} />
                             </div>
@@ -486,15 +493,15 @@ export default function DraftAnalysisOverlayCanvas({
                             <div className="truncate text-[clamp(14px,1.45cqw,28px)] font-black uppercase text-[#FCA5A5]">
                                 {match.red_team_name}
                             </div>
-                            <span className="anim-analysis-slide-right inline-block rounded-full border border-white/15 bg-[#0A1628]/85 px-2.5 py-[1px] text-[clamp(8px,0.68cqw,12px)] font-extrabold uppercase tracking-wider text-[#5EEAD4]">
+                            <span className="inline-block rounded-full border border-white/15 bg-[#0A1628]/85 px-2.5 py-[1px] text-[clamp(8px,0.68cqw,12px)] font-extrabold uppercase tracking-wider text-[#5EEAD4]">
                                 {redAnalysis.draft_identity}
                             </span>
                         </div>
                     </div>
                 </div>
 
-                {/* Same 10-Column Hero Lineup (Seamless zoom-morph from Draft Pick) */}
-                <div className="anim-dock-morph-zoom relative z-20 my-auto grid grid-cols-[1fr_1.6cqw_1fr] items-stretch">
+                {/* Same 10-Column Hero Lineup (Staggered one-by-one like Draft Pick) */}
+                <div className="relative z-20 my-auto grid grid-cols-[1fr_1.6cqw_1fr] items-stretch">
                     {renderDockAnalysisWing('blue')}
                     <div aria-hidden="true" />
                     {renderDockAnalysisWing('red')}
@@ -502,7 +509,7 @@ export default function DraftAnalysisOverlayCanvas({
 
                 {/* Bottom Tactical Metrics Matrix (Replaces Ban Row) */}
                 <div
-                    style={{ animationDelay: '100ms', animationDuration: '820ms' }}
+                    style={{ animationDelay: '420ms' }}
                     className="anim-analysis-slide-up relative z-20 grid grid-cols-[16cqw_1fr_16cqw] items-stretch gap-[1cqw]"
                 >
                     <div className="flex flex-col justify-center gap-[0.4cqw] border-t-2 border-t-[#38BDF8] bg-[#081222]/92 px-[1cqw] py-[0.75cqw]">
